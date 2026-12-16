@@ -6,28 +6,28 @@
 .ds-buttons button:first-child{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:700}
 .ds-notice{font-size:12px;margin:0 0 8px}
 .ds-viewport{width:100%;min-width:0;overflow-x:auto}
-.ds-board{box-sizing:border-box;width:max-content;min-width:0;max-width:none;display:grid;grid-template-columns:max-content 235px;gap:8px;padding:4px 5px 5px;background:#fff;color:#1d1d1d;font-family:Arial,Helvetica,sans-serif;font-size:14px}
+.ds-board{box-sizing:border-box;width:max-content;min-width:0;max-width:none;display:grid;grid-template-columns:max-content 250px;gap:12px;padding:4px 5px 5px;background:#fff;color:#353a40;font-family:Arial,Helvetica,sans-serif;font-size:14px}
 .ds-board *{box-sizing:border-box}
 .ds-matrix{min-width:0;width:max-content;max-width:100%}
 .ds-matrix h3{margin:0 0 3px;padding:0 0 3px;border-bottom:1px solid #aaa;font-size:16px;color:#666;line-height:1.18;font-weight:700}
 .ds-matrix h3 span{font-size:13px;color:#666}
 .ds-table{border-collapse:collapse;width:max-content;max-width:none;table-layout:auto;font-size:13.5px;line-height:1.05}
-.ds-state-width{width:64px}.ds-feature-width{width:auto}.ds-sprint-width{width:80px}
-.ds-table thead th{text-align:left;color:#626262;border-bottom:1px solid #888;padding:3px 2px 4px;font-weight:700;font-size:12.5px;white-space:nowrap;line-height:1.1}
+.ds-state-width{width:64px}.ds-feature-width{width:auto}.ds-sprint-width{width:88px}
+.ds-table thead th{text-align:left;color:#626262;border-bottom:1px solid #b4bac0;padding:5px 6px 6px;font-weight:700;font-size:12.5px;white-space:nowrap;line-height:1.1}
 .ds-table thead th:nth-child(n+3){text-align:center}
-.ds-table tbody tr{height:19px}
-.ds-table tbody th:nth-child(2){white-space:nowrap;max-width:none;padding-right:10px}
-.ds-table tbody .ds-cell{min-width:80px}
-.ds-table tbody th,.ds-table tbody td{padding:1.5px 2px;border-bottom:1px solid #ddd;font-weight:400;text-align:left;vertical-align:middle;font-size:13px;line-height:1.1}
+.ds-table tbody tr{height:22px}
+.ds-table tbody th:nth-child(2){white-space:nowrap;max-width:none;padding-right:14px}
+.ds-table tbody .ds-cell{min-width:88px}
+.ds-table tbody th,.ds-table tbody td{padding:3px 6px;border-bottom:1px solid #e1e4e8;font-weight:400;text-align:left;vertical-align:middle;font-size:13px;line-height:1.1}
 .ds-table .ds-state{color:#626262;font-weight:700;font-size:11px;vertical-align:top;padding-top:3px;white-space:nowrap}
-.ds-table tr.ds-alt>th,.ds-table tr.ds-alt>td:not(.ds-cell){background:#f1f1f1}
+.ds-table tr.ds-alt>th,.ds-table tr.ds-alt>td:not(.ds-cell){background:#f8f9fa}
 .ds-table .ds-on-hold>th,.ds-table .ds-on-hold>td:not(.ds-cell){color:#1d1d1d}
 /* Hold only mutes the feature and neutral history; achieved/missed/goal colours remain intact. */
 .ds-table .ds-on-hold>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending){background:#e5e5e5;color:#8c8c8c}
 .ds-table th button{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;cursor:pointer;text-align:left;padding:0}
 .ds-table th button:hover{text-decoration:underline}
 .ds-arrow{display:inline-block;width:12px;color:#a0a0a0;font-size:10px}.ds-faint{opacity:0}.ds-table th button:hover .ds-faint{opacity:1}
-.ds-table tbody .ds-cell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding-left:2px;padding-right:1px;font-size:13px;letter-spacing:-.16px}
+.ds-table tbody .ds-cell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding-left:6px;padding-right:6px;font-size:13px;letter-spacing:0}
 .ds-cell.ds-achieved{background:#8dea88;color:#565656}
 .ds-cell.ds-stretch{background:#008a00;color:#fff}
 .ds-cell.ds-missed{background:#ff1010;color:#fff;font-weight:700}
@@ -35,24 +35,24 @@
 .ds-cell.ds-planned{background:transparent;color:#737373}
 .ds-table .ds-child>th{padding-left:19px;color:#646464;background:#f4f4f4}
 .ds-table .ds-child>td:not(.ds-cell){background:#f4f4f4}
-.ds-table tfoot th,.ds-table tfoot td{padding:5px 2px 1px;border:0;font-weight:400;color:#111;font-size:14px;line-height:1.2}
+.ds-table tfoot th,.ds-table tfoot td{padding:7px 6px 2px;border:0;font-weight:400;color:#41464d;font-size:14px;line-height:1.2}
 .ds-table tfoot th{text-align:right;padding-right:7px}
 .ds-table tfoot td{text-align:center}
-.ds-summary h3{font-size:14px;line-height:1.2;margin:0 0 7px;color:#080808;font-weight:700}
+.ds-summary h3{font-size:14px;line-height:1.25;margin:0 0 9px;color:#353a40;font-weight:700}
 .ds-summary h3:nth-of-type(2){margin-top:12px;margin-bottom:7px}
-.ds-total{height:34px;border:1px solid #111;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
-.ds-outcomes{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#000}
-.ds-outcomes td{border:1px solid #222;padding:5px 6px;line-height:1.18}
+.ds-total{height:38px;border:1px solid #b6bcc4;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.ds-outcomes{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#343a40}
+.ds-outcomes td{border:1px solid #b8bec6;padding:8px 10px;line-height:1.3}
 .ds-outcomes td:first-child{width:78%}
 .ds-outcomes td:nth-child(2){width:22%;text-align:center;font-weight:700;font-size:14px}
 .ds-outcomes .ds-achieved{background:#cdf1d8}.ds-outcomes .ds-stretch{background:#00a85a}.ds-outcomes .ds-missed{background:#ed8032}
-@media(max-width:1050px){.ds-board{min-width:0;grid-template-columns:max-content 235px;gap:8px}.ds-viewport{overflow-x:auto}}
+@media(max-width:1050px){.ds-board{min-width:0;grid-template-columns:max-content 250px;gap:12px}.ds-viewport{overflow-x:auto}}
 @media print{.ds-toolbar,.ds-notice{display:none}.ds-board{width:100%;min-width:0}.ds-viewport{overflow:visible}}
 
 /* Reference-style inset: summary sits at 20% width with whitespace around the KPI tables. */
-.ds-summary{min-width:0;padding:3px 6px 0 4px}
+.ds-summary{min-width:0;padding:6px 8px 0 4px}
 .ds-summary .ds-total,.ds-summary .ds-outcomes{width:100%;max-width:100%}
 
 /* Header and feature labels should share the same dark text, including On hold. */
 .ds-table .ds-on-hold>td.ds-state{color:#1d1d1d}
-.ds-table thead th:nth-child(2){padding-right:10px}
+.ds-table thead th:nth-child(2){padding-right:14px}

@@ -1,4 +1,4 @@
-# Production refresh: no-wrap summary outcome and sentence-case table headers.
+# Production refresh: alternating rows and dark-green completed state for closed feature sprints.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

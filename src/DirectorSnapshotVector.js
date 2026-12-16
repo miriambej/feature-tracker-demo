@@ -34,18 +34,17 @@ export function snapshotVectorSvg(root) {
  };
  // Preserve the white presentation canvas and gridlines.
  rectangle({x:0,y:0,w:width,h:height},'#ffffff');
- root.querySelectorAll('.ds-table thead th,.ds-table tbody th,.ds-table tbody td').forEach(cell=>{
+ root.querySelectorAll('.ds-table thead th,.ds-table tbody th,.ds-table tbody td,.ds-table tfoot th,.ds-table tfoot td').forEach(cell=>{
    const b=rel(cell),style=window.getComputedStyle(cell),background=visibleColor(style.backgroundColor);
    if(background)rectangle(b,background);
    output.push(`<line x1="${b.x}" y1="${number(b.y+b.h)}" x2="${number(b.x+b.w)}" y2="${number(b.y+b.h)}" stroke="#dddddd" stroke-width=".6"/>`);
    const btn=cell.querySelector('button');
    const content=btn?btn.textContent.replace(/^[▸▾]\s*/,''):cell.textContent;
-   label(cell,content,{align:cell.matches('.ds-table thead th:nth-child(n+3)')?'center':'left',weight:cell.tagName==='TH'&&cell.closest('thead')?700:style.fontWeight,clip:true});
+   label(cell,content,{align:cell.matches('.ds-table tfoot th')?'right':cell.matches('.ds-table thead th:nth-child(n+3),.ds-table tfoot td')?'center':'left',weight:cell.tagName==='TH'&&cell.closest('thead')?700:style.fontWeight,clip:true});
  });
  const h3=root.querySelector('.ds-matrix h3');
  if(h3){label(h3,h3.textContent,{weight:700,clip:true});const b=rel(h3);output.push(`<line x1="${b.x}" x2="${number(b.x+b.w)}" y1="${number(b.y+b.h)}" y2="${number(b.y+b.h)}" stroke="#aaaaaa" stroke-width="1"/>`);}
- // The predictability row is kept as a separate, aligned vector text row.
- root.querySelectorAll('.ds-predict span,.ds-predict b').forEach(node=>label(node,node.textContent,{align:node.tagName==='SPAN'?'right':'center'}));
+ // Predictability is rendered in table footer to share the exact sprint column alignment.
  const summary=root.querySelector('.ds-summary');
  if(summary){
    summary.querySelectorAll('h3').forEach(el=>label(el,el.textContent,{weight:700,clip:true}));

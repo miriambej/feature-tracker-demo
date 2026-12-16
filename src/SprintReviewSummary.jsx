@@ -78,7 +78,9 @@ function renderSvg({sprint,metrics,manual}){
   const y=legendStart+9+i*24;
   content+=`<rect x="7" y="${y}" width="57" height="24" fill="${color}" stroke="#b6bec8" stroke-width=".7"/><rect x="64" y="${y}" width="${W-71}" height="24" fill="#fff" stroke="#b6bec8" stroke-width=".7"/><text x="12" y="${y+15}" font-family="Arial,Helvetica,sans-serif" font-size="10" fill="#394550">${label}</text><text x="70" y="${y+15}" font-family="Arial,Helvetica,sans-serif" font-size="8.5" fill="#394550">${safe(description)}</text>`;
  });
- const h=legendStart+9+legend.length*24+7;
+ const h=legendStart+9+legend.length*24+32;
+ const f05=blankNumber(manual.f05);
+ content+=`<text x="176" y="${h-10}" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#008c5a">F05:</text><text x="258" y="${h-10}" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#008c5a">${safe(f05)}</text>`;
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="Sprint Review Summary for ${safe(sprint)}">${content.replace('height="500"','height="'+h+'"')}</svg>`;
 }
 export default function SprintReviewSummary({sprint,reviewRows=[],goalCount=0}){
@@ -93,7 +95,7 @@ export default function SprintReviewSummary({sprint,reviewRows=[],goalCount=0}){
  const metrics=useMemo(()=>calculateSprintReviewSummary(reviewRows,goalCount),[reviewRows,goalCount]);
  const svg=useMemo(()=>renderSvg({sprint,metrics,manual}),[sprint,metrics,manual]);
  const onChange=(key,value)=>{
-  const v=value===''?'':Math.max(0,Math.floor(Number(value)||0));
+  const v=value===''?'':key==='f05'?Math.max(0,Number(value)||0):Math.max(0,Math.floor(Number(value)||0));
   setManualBySprint(prev=>{
    const next={...prev,[sprint]:{...(prev[sprint]||{}),[key]:v}};
    try{localStorage.setItem(SPRINT_REVIEW_MANUAL_KEY,JSON.stringify(next))}catch{}
@@ -115,7 +117,8 @@ export default function SprintReviewSummary({sprint,reviewRows=[],goalCount=0}){
   <div className="srs-graphic" dangerouslySetInnerHTML={{__html:svg}}/>
   {edit&&<div className="srs-inputs">
    <p>These fields are saved separately for each sprint. Blank values appear as — until entered.</p>
-   <div className="srs-input-grid">{MANUAL_FIELDS.map(([key,label])=><label key={key}>{label}<input type="number" min="0" step="1" inputMode="numeric" value={manual[key]??''} onChange={e=>onChange(key,e.target.value)} placeholder="—"/></label>)}</div>
+   <div className="srs-input-grid">{MANUAL_FIELDS.map(([key,label])=><label key={key}>{label}<input type="number" min="0" step="1" inputMode="numeric" value={manual[key]??''} onChange={e=>onChange(key,e.target.value)} placeholder="—"/></label>)}
+    <label>F05 (optional)<input type="number" min="0" step="0.1" inputMode="decimal" value={manual.f05??''} onChange={e=>onChange('f05',e.target.value)} placeholder="—"/></label></div>
   </div>}
   <p className="srs-footnote">Automated stage counts deduplicate by workspace and category. A workspace can count in multiple categories.</p>
  </section>;

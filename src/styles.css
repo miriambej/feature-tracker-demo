@@ -478,7 +478,7 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
   min-height:0!important;line-height:1.2!important;text-decoration:none
 }
 .app.light .ds-board .ds-table tbody tr.ds-alt>th,
-.app.light .ds-board .ds-table tbody tr.ds-alt>td:not(.ds-cell){background:#f3f3f3}
+.app.light .ds-board .ds-table tbody tr.ds-alt>td:not(.ds-cell){background:#f8f9fa}
 .app.light .ds-board .ds-table tbody tr.ds-child>th,
 .app.light .ds-board .ds-table tbody tr.ds-child>td:not(.ds-cell){background:#f7f7f7}
 .app.light .ds-board .ds-table tbody td.ds-achieved{background:#8dea88;color:#565656}
@@ -506,3 +506,8 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 /* On-hold label stays black, while only non-goal sprint cells are muted. */
 .app.light .ds-board .ds-table tbody tr.ds-on-hold>td.ds-state,
 .app .ds-board .ds-table tbody tr.ds-on-hold>td.ds-state{color:#1d1d1d!important}
+
+/* Director Snapshot: softer text for slide readability, without dimming On hold labels. */
+.app.light .ds-board .ds-summary h3{color:#353a40}
+.app.light .ds-board .ds-table thead th{color:#656c75;background:transparent}
+.app.light .ds-board .ds-table tbody tr:not(.ds-on-hold)>th{color:#353a40}

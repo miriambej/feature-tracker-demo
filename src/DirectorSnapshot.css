@@ -12,14 +12,16 @@
 .ds-matrix h3{margin:0 0 10px;padding:0 0 7px;border-bottom:1px solid #aaa;font-size:17px;color:#666;line-height:1.25;font-weight:700}
 .ds-matrix h3 span{font-size:15px;color:#666}
 .ds-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:11px;line-height:1.18}
-.ds-state-width{width:6%}.ds-feature-width{width:43%}.ds-sprint-width{width:8.5%}
+.ds-state-width{width:8%}.ds-feature-width{width:41%}.ds-sprint-width{width:8.5%}
 .ds-table thead th{text-align:left;color:#626262;border-bottom:1px solid #888;padding:7px 5px 9px;font-weight:700;font-size:11px;white-space:nowrap}
 .ds-table thead th:nth-child(n+3){text-align:center}
 .ds-table tbody tr{height:26px}
 .ds-table tbody th,.ds-table tbody td{padding:5px 5px;border-bottom:1px solid #d6d6d6;font-weight:400;text-align:left;vertical-align:middle}
 .ds-table .ds-state{color:#626262;font-weight:700;font-size:11px;vertical-align:top;padding-top:8px;white-space:nowrap}
 .ds-table tr.ds-alt>th,.ds-table tr.ds-alt>td:not(.ds-cell){background:#f1f1f1}
-.ds-table .ds-on-hold>th,.ds-table .ds-on-hold>td:not(.ds-cell){color:#a1a1a1}
+.ds-table .ds-on-hold>th,.ds-table .ds-on-hold>td:not(.ds-cell){color:#898989}
+/* Hold only mutes the feature and neutral history; achieved/missed/goal colours remain intact. */
+.ds-table .ds-on-hold>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending){background:#e5e5e5;color:#8c8c8c}
 .ds-table th button{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;cursor:pointer;text-align:left;padding:0}
 .ds-table th button:hover{text-decoration:underline}
 .ds-arrow{display:inline-block;width:12px;color:#a0a0a0;font-size:10px}.ds-faint{opacity:0}.ds-table th button:hover .ds-faint{opacity:1}
@@ -28,7 +30,7 @@
 .ds-cell.ds-stretch{background:#008a00;color:#fff}
 .ds-cell.ds-missed{background:#ff1010;color:#fff;font-weight:700}
 .ds-cell.ds-pending{background:#ffda00;color:#666}
-.ds-cell.ds-planned{background:#d8dadc;color:#737373}
+.ds-cell.ds-planned{background:transparent;color:#737373}
 .ds-table .ds-child>th{padding-left:19px;color:#646464;background:#f4f4f4}
 .ds-table .ds-child>td:not(.ds-cell){background:#f4f4f4}
 .ds-predict{display:grid;grid-template-columns:49% repeat(6,8.5%);align-items:center;margin-top:9px;font-size:15px;line-height:1.3;text-align:center;color:#111}

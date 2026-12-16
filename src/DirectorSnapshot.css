@@ -6,7 +6,7 @@
 .ds-buttons button:first-child{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:700}
 .ds-notice{font-size:12px;margin:0 0 8px}
 .ds-viewport{width:100%;min-width:0;overflow-x:auto}
-.ds-board{box-sizing:border-box;width:max-content;min-width:0;max-width:none;display:grid;grid-template-columns:max-content 250px;gap:12px;padding:4px 5px 5px;background:#fff;color:#353a40;font-family:Arial,Helvetica,sans-serif;font-size:14px}
+.ds-board{box-sizing:border-box;width:max-content;min-width:0;max-width:none;display:grid;grid-template-columns:max-content 310px;gap:12px;padding:4px 5px 5px;background:#fff;color:#353a40;font-family:Arial,Helvetica,sans-serif;font-size:14px}
 .ds-board *{box-sizing:border-box}
 .ds-matrix{min-width:0;width:max-content;max-width:100%}
 .ds-matrix h3{margin:0 0 3px;padding:0 0 3px;border-bottom:1px solid #aaa;font-size:16px;color:#666;line-height:1.18;font-weight:700}
@@ -43,10 +43,10 @@
 .ds-total{height:38px;border:1px solid #b6bcc4;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
 .ds-outcomes{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#343a40}
 .ds-outcomes td{border:1px solid #b8bec6;padding:8px 10px;line-height:1.3}
-.ds-outcomes td:first-child{width:78%}
-.ds-outcomes td:nth-child(2){width:22%;text-align:center;font-weight:700;font-size:14px}
+.ds-outcomes td:first-child{width:82%;white-space:nowrap}
+.ds-outcomes td:nth-child(2){width:18%;text-align:center;font-weight:700;font-size:14px}
 .ds-outcomes .ds-achieved{background:#cdf1d8}.ds-outcomes .ds-stretch{background:#00a85a}.ds-outcomes .ds-missed{background:#ed8032}
-@media(max-width:1050px){.ds-board{min-width:0;grid-template-columns:max-content 250px;gap:12px}.ds-viewport{overflow-x:auto}}
+@media(max-width:1050px){.ds-board{min-width:0;grid-template-columns:max-content 310px;gap:12px}.ds-viewport{overflow-x:auto}}
 @media print{.ds-toolbar,.ds-notice{display:none}.ds-board{width:100%;min-width:0}.ds-viewport{overflow:visible}}
 
 /* Reference-style inset: summary sits at 20% width with whitespace around the KPI tables. */
@@ -56,3 +56,6 @@
 /* Header and feature labels should share the same dark text, including On hold. */
 .ds-table .ds-on-hold>td.ds-state{color:#1d1d1d}
 .ds-table thead th:nth-child(2){padding-right:14px}
+
+/* Keep the State and Feature headings in sentence case regardless of app-level table styles. */
+.ds-board .ds-table thead th:nth-child(-n+2){text-transform:none!important;font-variant:normal;letter-spacing:normal}

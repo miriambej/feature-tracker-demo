@@ -7452,6 +7452,8 @@ function SprintReview({
   prodSupportStories,
   sprintPlanningMeta,
   completedFeatureClosures,
+  reportFeatures,
+  getFinalStage,
 }) {
   const reviewAllocationWorkspace = (allocation) =>
     normaliseWorkspaceName(
@@ -7831,7 +7833,7 @@ function SprintReview({
           </div>
         </div>
       </div>
-      <DirectorSnapshot allocations={allocations} features={[...features, ...prodSupportStories.map(prodSupportStoryFeature)]} quarter={(sprint.match(/^\d{2}Q[1-4]/)?.[0]) || "26Q2"} sprintPlanningMeta={sprintPlanningMeta} completedFeatureClosures={completedFeatureClosures} />
+      <DirectorSnapshot allocations={allocations} features={[...features, ...prodSupportStories.map(prodSupportStoryFeature)]} quarter={(sprint.match(/^\d{2}Q[1-4]/)?.[0]) || "26Q2"} sprintPlanningMeta={sprintPlanningMeta} completedFeatureClosures={completedFeatureClosures} reportFeatures={reportFeatures} getFinalStage={getFinalStage} />
     </div>
   );}
 
@@ -8361,6 +8363,8 @@ function App() {
           prodSupportStories={prodSupportStories}
           sprintPlanningMeta={sprintPlanningMeta}
           completedFeatureClosures={completedFeatureClosures}
+          reportFeatures={executiveFeatures}
+          getFinalStage={(feature) => finalStageByFeatureId?.[feature.id] ? normaliseFinalStage(finalStageByFeatureId[feature.id]) : defaultFinalStageForFeature(feature)}
         />
       )}
       <FeatureModal

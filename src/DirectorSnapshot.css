@@ -8,14 +8,16 @@
 .ds-viewport{width:100%;min-width:0;overflow-x:auto}
 .ds-board{box-sizing:border-box;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,4fr) minmax(230px,1fr);gap:16px;padding:4px 5px 5px;background:#fff;color:#1d1d1d;font-family:Arial,Helvetica,sans-serif;font-size:14px}
 .ds-board *{box-sizing:border-box}
-.ds-matrix{min-width:0}
+.ds-matrix{min-width:0;width:max-content;max-width:100%}
 .ds-matrix h3{margin:0 0 3px;padding:0 0 3px;border-bottom:1px solid #aaa;font-size:16px;color:#666;line-height:1.18;font-weight:700}
 .ds-matrix h3 span{font-size:13px;color:#666}
-.ds-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13.5px;line-height:1.05}
-.ds-state-width{width:7%}.ds-feature-width{width:40%}.ds-sprint-width{width:8.8333%}
+.ds-table{border-collapse:collapse;width:max-content;max-width:none;table-layout:auto;font-size:13.5px;line-height:1.05}
+.ds-state-width{width:64px}.ds-feature-width{width:auto}.ds-sprint-width{width:80px}
 .ds-table thead th{text-align:left;color:#626262;border-bottom:1px solid #888;padding:3px 2px 4px;font-weight:700;font-size:12.5px;white-space:nowrap;line-height:1.1}
 .ds-table thead th:nth-child(n+3){text-align:center}
 .ds-table tbody tr{height:19px}
+.ds-table tbody th:nth-child(2){white-space:nowrap;max-width:none}
+.ds-table tbody .ds-cell{min-width:80px}
 .ds-table tbody th,.ds-table tbody td{padding:1.5px 2px;border-bottom:1px solid #ddd;font-weight:400;text-align:left;vertical-align:middle;font-size:13px;line-height:1.1}
 .ds-table .ds-state{color:#626262;font-weight:700;font-size:11px;vertical-align:top;padding-top:3px;white-space:nowrap}
 .ds-table tr.ds-alt>th,.ds-table tr.ds-alt>td:not(.ds-cell){background:#f1f1f1}
@@ -33,9 +35,9 @@
 .ds-cell.ds-planned{background:transparent;color:#737373}
 .ds-table .ds-child>th{padding-left:19px;color:#646464;background:#f4f4f4}
 .ds-table .ds-child>td:not(.ds-cell){background:#f4f4f4}
-.ds-predict{display:grid;grid-template-columns:47% repeat(6,8.8333%);align-items:center;margin-top:3px;font-size:13px;line-height:1.15;text-align:center;color:#111}
-.ds-predict span{text-align:right;padding-right:7px;font-weight:400}
-.ds-predict b{font-weight:400;font-size:14px}
+.ds-table tfoot th,.ds-table tfoot td{padding:5px 2px 1px;border:0;font-weight:400;color:#111;font-size:14px;line-height:1.2}
+.ds-table tfoot th{text-align:right;padding-right:7px}
+.ds-table tfoot td{text-align:center}
 .ds-summary h3{font-size:14px;line-height:1.2;margin:0 0 7px;color:#080808;font-weight:700}
 .ds-summary h3:nth-of-type(2){margin-top:12px;margin-bottom:7px}
 .ds-total{height:34px;border:1px solid #111;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}

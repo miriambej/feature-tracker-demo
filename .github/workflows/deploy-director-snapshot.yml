@@ -1,4 +1,4 @@
-# Production refresh: alternating rows and dark-green completed state for closed feature sprints.
+# Production refresh: unlabeled completed cells and subtle light-grey alternating rows.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

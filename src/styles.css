@@ -485,9 +485,10 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 .app.light .ds-board .ds-table tbody td.ds-stretch{background:#008a00;color:#fff}
 .app.light .ds-board .ds-table tbody td.ds-missed{background:#ff1010;color:#fff}
 .app.light .ds-board .ds-table tbody td.ds-pending{background:#ffda00;color:#666}
-.app.light .ds-board .ds-table tbody td.ds-planned{background:#d8dadc;color:#737373}
-.app.light .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell,
-.app .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell{background:#d8dadc!important;color:#818181!important}
+.app.light .ds-board .ds-table tbody td.ds-planned{background:transparent;color:#737373}
+/* On-hold rows must never obscure previously achieved, missed or pending goals. */
+.app.light .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending),
+.app .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending){background:#e5e5e5!important;color:#818181!important}
 .app.light .ds-board .ds-table tbody tr:hover>td,
 .app .ds-board .ds-table tbody tr:hover>td{box-shadow:none}
 .app.light .ds-board .ds-table tbody tr.ds-on-hold>th,

@@ -38,6 +38,7 @@ export function snapshotVectorSvg(root) {
  root.querySelectorAll('.ds-table thead th,.ds-table tbody th,.ds-table tbody td,.ds-table tfoot th,.ds-table tfoot td').forEach(cell=>{
    const b=rel(cell),style=window.getComputedStyle(cell),background=visibleColor(style.backgroundColor);
    if(background)rectangle(b,background);
+   if(cell.classList.contains('ds-completed-start')) output.push(`<rect x="${b.x}" y="${b.y}" width="3" height="${b.h}" fill="#56826c"/>`);
    output.push(`<line x1="${b.x}" y1="${number(b.y+b.h)}" x2="${number(b.x+b.w)}" y2="${number(b.y+b.h)}" stroke="#e1e4e8" stroke-width=".5"/>`);
    const btn=cell.querySelector('button');
    const content=btn?btn.textContent.replace(/^[▸▾]\s*/,''):cell.textContent;

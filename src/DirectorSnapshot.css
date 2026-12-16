@@ -1,23 +1,23 @@
 /* Director snapshot: intentionally mirrors the clean Power BI reference as a single image-capture surface. */
-.ds-wrap{min-width:0;width:100%;max-width:none;margin-top:20px}
-.ds-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.ds-wrap{min-width:0;width:100%;max-width:none;margin-top:12px}
+.ds-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
 .ds-toolbar h2{margin:0;font-size:19px}.ds-toolbar span{display:block;font-size:12px;opacity:.7;margin-top:3px}
 .ds-buttons{display:flex;gap:8px}.ds-buttons button{cursor:pointer;font:inherit;font-size:12px;padding:8px 12px;border-radius:7px;border:1px solid rgba(148,163,184,.4);color:inherit;background:transparent}
 .ds-buttons button:first-child{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:700}
 .ds-notice{font-size:12px;margin:0 0 8px}
 .ds-viewport{width:100%;min-width:0;overflow-x:auto}
-.ds-board{box-sizing:border-box;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,4.05fr) minmax(215px,.95fr);gap:12px;padding:9px 10px 8px;background:#fff;color:#1d1d1d;font-family:Arial,Helvetica,sans-serif;font-size:13px}
+.ds-board{box-sizing:border-box;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(190px,1fr);gap:8px;padding:4px 5px 5px;background:#fff;color:#1d1d1d;font-family:Arial,Helvetica,sans-serif;font-size:14px}
 .ds-board *{box-sizing:border-box}
 .ds-matrix{min-width:0}
-.ds-matrix h3{margin:0 0 5px;padding:0 0 5px;border-bottom:1px solid #aaa;font-size:17px;color:#666;line-height:1.2;font-weight:700}
+.ds-matrix h3{margin:0 0 3px;padding:0 0 3px;border-bottom:1px solid #aaa;font-size:16px;color:#666;line-height:1.18;font-weight:700}
 .ds-matrix h3 span{font-size:13px;color:#666}
-.ds-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px;line-height:1.2}
-.ds-state-width{width:7%}.ds-feature-width{width:39%}.ds-sprint-width{width:9%}
-.ds-table thead th{text-align:left;color:#626262;border-bottom:1px solid #888;padding:4px 3px 6px;font-weight:700;font-size:12px;white-space:nowrap}
+.ds-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13.5px;line-height:1.05}
+.ds-state-width{width:6.5%}.ds-feature-width{width:36.5%}.ds-sprint-width{width:9.5%}
+.ds-table thead th{text-align:left;color:#626262;border-bottom:1px solid #888;padding:3px 2px 4px;font-weight:700;font-size:12.5px;white-space:nowrap;line-height:1.1}
 .ds-table thead th:nth-child(n+3){text-align:center}
-.ds-table tbody tr{height:23px}
-.ds-table tbody th,.ds-table tbody td{padding:3px 3px;border-bottom:1px solid #d6d6d6;font-weight:400;text-align:left;vertical-align:middle;font-size:12.5px;line-height:1.2}
-.ds-table .ds-state{color:#626262;font-weight:700;font-size:11px;vertical-align:top;padding-top:5px;white-space:nowrap}
+.ds-table tbody tr{height:19px}
+.ds-table tbody th,.ds-table tbody td{padding:1.5px 2px;border-bottom:1px solid #ddd;font-weight:400;text-align:left;vertical-align:middle;font-size:13px;line-height:1.1}
+.ds-table .ds-state{color:#626262;font-weight:700;font-size:11px;vertical-align:top;padding-top:3px;white-space:nowrap}
 .ds-table tr.ds-alt>th,.ds-table tr.ds-alt>td:not(.ds-cell){background:#f1f1f1}
 .ds-table .ds-on-hold>th,.ds-table .ds-on-hold>td:not(.ds-cell){color:#898989}
 /* Hold only mutes the feature and neutral history; achieved/missed/goal colours remain intact. */
@@ -25,7 +25,7 @@
 .ds-table th button{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;cursor:pointer;text-align:left;padding:0}
 .ds-table th button:hover{text-decoration:underline}
 .ds-arrow{display:inline-block;width:12px;color:#a0a0a0;font-size:10px}.ds-faint{opacity:0}.ds-table th button:hover .ds-faint{opacity:1}
-.ds-table tbody .ds-cell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding-left:3px;padding-right:2px;font-size:12px;letter-spacing:-.12px}
+.ds-table tbody .ds-cell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding-left:2px;padding-right:1px;font-size:13px;letter-spacing:-.16px}
 .ds-cell.ds-achieved{background:#8dea88;color:#565656}
 .ds-cell.ds-stretch{background:#008a00;color:#fff}
 .ds-cell.ds-missed{background:#ff1010;color:#fff;font-weight:700}
@@ -33,16 +33,16 @@
 .ds-cell.ds-planned{background:transparent;color:#737373}
 .ds-table .ds-child>th{padding-left:19px;color:#646464;background:#f4f4f4}
 .ds-table .ds-child>td:not(.ds-cell){background:#f4f4f4}
-.ds-predict{display:grid;grid-template-columns:46% repeat(6,9%);align-items:center;margin-top:5px;font-size:13px;line-height:1.2;text-align:center;color:#111}
-.ds-predict span{text-align:right;padding-right:18px;font-weight:400}
+.ds-predict{display:grid;grid-template-columns:43% repeat(6,9.5%);align-items:center;margin-top:3px;font-size:13px;line-height:1.15;text-align:center;color:#111}
+.ds-predict span{text-align:right;padding-right:7px;font-weight:400}
 .ds-predict b{font-weight:400;font-size:14px}
-.ds-summary h3{font-size:15px;line-height:1.18;margin:0 0 7px;color:#080808;font-weight:700}
-.ds-summary h3:nth-of-type(2){margin-top:10px;margin-bottom:7px}
+.ds-summary h3{font-size:14px;line-height:1.15;margin:0 0 5px;color:#080808;font-weight:700}
+.ds-summary h3:nth-of-type(2){margin-top:7px;margin-bottom:5px}
 .ds-total{height:32px;border:1px solid #111;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
 .ds-outcomes{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#000}
-.ds-outcomes td{border:1px solid #222;padding:3px 4px;line-height:1.15}
+.ds-outcomes td{border:1px solid #222;padding:2px 3px;line-height:1.12}
 .ds-outcomes td:first-child{width:73%}
 .ds-outcomes td:nth-child(2){width:27%;text-align:center;font-weight:700;font-size:13px}
 .ds-outcomes .ds-achieved{background:#cdf1d8}.ds-outcomes .ds-stretch{background:#00a85a}.ds-outcomes .ds-missed{background:#ed8032}
-@media(max-width:900px){.ds-board{min-width:930px}.ds-viewport{overflow-x:auto}}
+@media(max-width:900px){.ds-board{min-width:900px}.ds-viewport{overflow-x:auto}}
 @media print{.ds-toolbar,.ds-notice{display:none}.ds-board{width:100%;min-width:0}.ds-viewport{overflow:visible}}

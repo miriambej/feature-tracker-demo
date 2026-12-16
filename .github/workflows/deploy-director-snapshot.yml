@@ -1,4 +1,4 @@
-# Production refresh: sidebar-width commitments with PSDES wrapping after Survey.
+# Production refresh: automated Sprint Review summary with saved manual RAG values and SVG export.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

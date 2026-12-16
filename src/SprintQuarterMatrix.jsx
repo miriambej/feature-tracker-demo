@@ -1,13 +1,14 @@
 import React, { useMemo, useRef, useState } from 'react';
 import './SprintQuarterMatrix.css';
 
-const STAGES = ['Requirement','Build','SIT','Deploy','BA Sign Off','UAT'];
+const STAGES = ['Requirement','Tech Feasibility','BA Sign Off','Build','SIT','UAT','Deployment'];
 function normalStage(value) {
  const raw=String(value||'').trim(), v=raw.toLowerCase();
- if(/requirement|feasibility/.test(v))return 'Requirement';
+ if(/feasibility/.test(v))return 'Tech Feasibility';
+ if(/requirement/.test(v))return 'Requirement';
  if(/build|develop/.test(v))return 'Build';
  if(/sit|system integration/.test(v))return 'SIT';
- if(/deploy/.test(v))return 'Deploy';
+ if(/deploy/.test(v))return 'Deployment';
  if(/sign.?off|business accept/.test(v))return 'BA Sign Off';
  if(/uat|user acceptance/.test(v))return 'UAT';
  return raw||'Other';
@@ -16,6 +17,7 @@ function stageRank(s){const i=STAGES.indexOf(s);return i<0?STAGES.length:i;}
 function earliestStage(goals){return goals.length?[...goals].map(g=>normalStage(g.stage)).sort((a,b)=>stageRank(a)-stageRank(b)||a.localeCompare(b))[0]:'';}
 function stagesFor(goals){return [...new Set(goals.map(g=>normalStage(g.stage)))].sort((a,b)=>stageRank(a)-stageRank(b)||a.localeCompare(b));}
 const statusOrder = ['not_achieved', 'pending', 'achieved', 'planned'];
+const featureState = value => /closed|complete|done|finished/i.test(String(value||'')) ? 'Closed' : 'Active';
 const statusText = { not_achieved:'Not achieved', pending:'Pending', achieved:'Achieved', planned:'Planned' };
 const workspaceOf = a => a.planningGroup || a.workspace || a.workspaceName || 'Unknown';
 const sprintOf = a => String(a.sprint || '').toUpperCase();
@@ -44,6 +46,8 @@ export function buildQuarterMatrix({allocations=[], quarter='26Q2', featureCatal
   if(statusOrder.indexOf(a.achievementStatus)<statusOrder.indexOf(goal.status)) goal.status=a.achievementStatus;
  });
  const rows=[...groups.values()].map(g=>({workspace:g.workspace,features:[...g.children.values()].map(f=>({id:f.id,name:f.name,goals:[...f.goals.values()].map(x=>({...x,people:[...x.people].filter(Boolean).join(', ')}))}))})).sort((a,b)=>a.workspace.localeCompare(b.workspace));
+ rows.forEach(row=>{const matching=featureCatalog.filter(f=>f.workspace===row.workspace||f.feature_name===row.workspace);row.state=matching.length&&matching.every(f=>featureState(f.status)==='Closed')?'Closed':'Active';});
+ rows.sort((a,b)=>(a.state==='Active'?0:1)-(b.state==='Active'?0:1)||a.workspace.localeCompare(b.workspace));
  return {sprints:validSprints,rows};
 }
 function countStatuses(goals) {
@@ -57,8 +61,7 @@ function Cell({goals,compact=false}) {
  const counts=countStatuses(goals);
  return <td className={'sqm-cell sqm-'+status} title={goals.map(g=>g.stage+' — '+statusText[g.status]+(g.stretch?' (stretch)':'')).join('\n')}>
   <span>{earliestStage(goals)}</span>
-  {counts.not_achieved>0&&<strong className="sqm-alert">{counts.not_achieved} missed</strong>}
-  {counts.stretch>0&&<small className="sqm-stretch">{counts.stretch} stretch</small>}
+
  </td>;
 }
 function csvCell(s){return '"'+String(s ?? '').replace(/"/g,'""')+'"';}
@@ -72,13 +75,13 @@ export default function SprintQuarterMatrix({allocations=[],features=[],quarter=
  const workspaceStages=row=>stagesFor(allGoals(row));
  const stageGoals=(row,stage)=>allGoals(row).filter(g=>normalStage(g.stage)===stage);
  const tableRows=()=>{
-  const lines=[['Feature / stage',...sprints]];
+  const lines=[['State','Feature',...sprints]];
   for(const row of rows){
-   lines.push([row.workspace,...sprints.map(s=>earliestStage(allGoals(row).filter(g=>g.sprint===s)))]);
+   lines.push([row.state,row.workspace,...sprints.map(s=>earliestStage(allGoals(row).filter(g=>g.sprint===s)))]);
    if(expanded[row.workspace])for(const stage of workspaceStages(row)){
     const gs=stageGoals(row,stage);
-    lines.push(['  '+stage,...sprints.map(s=>gs.some(g=>g.sprint===s)?stage:'')]);
-    if(expanded[row.workspace+'|'+stage])for(const g of gs)lines.push(['    '+g.name+(g.people?' · '+g.people:'')+(g.stretch?' · Stretch':''),...sprints.map(s=>s===g.sprint?statusText[g.status]:'')]);
+    lines.push(['','  '+stage,...sprints.map(s=>gs.some(g=>g.sprint===s)?stage:'')]);
+    if(expanded[row.workspace+'|'+stage])for(const g of gs)lines.push(['','    '+g.name+(g.people?' · '+g.people:'')+(g.stretch?' · Stretch':''),...sprints.map(s=>s===g.sprint?statusText[g.status]:'')]);
    }
   }
   return lines;
@@ -99,23 +102,31 @@ export default function SprintQuarterMatrix({allocations=[],features=[],quarter=
   const a=document.createElement('a');a.href=url;a.download='sprint-review-quarter-matrix-'+quarter+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  return <section className="sqm-wrap">
-  <div className="sqm-heading"><div><h3>Quarterly goal outcomes — {quarter}</h3><small>Click a workspace to see its stages (Build, BA Sign Off, UAT, etc). Open a stage for individual goals. Cells show the earliest stage; missed outcomes remain red.</small></div>
-   <div className="sqm-actions"><button type="button" onClick={copyTable}>Copy table</button><button type="button" onClick={downloadCsv}>Download CSV</button></div></div>
-  {notice&&<p role="status" className="sqm-hint">{notice}</p>}
-  <div className="sqm-scroll"><table ref={tableRef} className="sqm-table"><thead><tr><th>Feature / stage</th>{sprints.map(s=><th key={s}>{s}</th>)}</tr></thead>
-   <tbody>{rows.map(row=>{
-    const key=row.workspace,open=!!expanded[key];
-    return <React.Fragment key={key}>
-     <tr className="sqm-parent"><th><button type="button" aria-expanded={open} onClick={()=>toggle(key)}>{open?'▾':'▸'} {key}</button></th>{sprints.map(s=><Cell key={s} goals={allGoals(row).filter(g=>g.sprint===s)} compact/>)}</tr>
-     {open&&workspaceStages(row).map(stage=>{
-      const stageKey=key+'|'+stage,stageOpen=!!expanded[stageKey],goals=stageGoals(row,stage);
-      return <React.Fragment key={stage}>
-       <tr className="sqm-feature"><th><button type="button" aria-expanded={stageOpen} onClick={()=>toggle(stageKey)}>{stageOpen?'▾':'▸'} {stage}</button></th>{sprints.map(s=><Cell key={s} goals={goals.filter(g=>g.sprint===s)}/>)}</tr>
-       {stageOpen&&goals.map((g,i)=><tr className="sqm-goal" key={g.sprint+'|'+g.name+'|'+i}><th>{g.name}{g.people?' · '+g.people:''}{g.stretch?' · Stretch':''}</th>{sprints.map(s=><td key={s} className={s===g.sprint?'sqm-cell sqm-'+g.status:'sqm-empty'}>{s===g.sprint?statusText[g.status]:''}</td>)}</tr>)}
+  <header className="sqm-heading">
+    <h3>Features by Sprints <span>( {quarter} | S1–S6 )</span></h3>
+    <div className="sqm-actions"><button type="button" onClick={copyTable}>Copy table</button><button type="button" onClick={downloadCsv}>Export CSV</button></div>
+  </header>
+  {notice&&<p role="status" className="sqm-notice">{notice}</p>}
+  <div className="sqm-scroll"><table ref={tableRef} className="sqm-table">
+    <colgroup><col className="sqm-state-col"/><col className="sqm-feature-col"/>{sprints.map(s=><col key={s} className="sqm-sprint-col"/>)}</colgroup>
+    <thead><tr><th>State</th><th>Feature</th>{sprints.map(s=><th key={s}>{s}</th>)}</tr></thead>
+    <tbody>{rows.map((row,i)=>{
+      const key=row.workspace,open=!!expanded[key],firstOfState=i===0||rows[i-1].state!==row.state;
+      return <React.Fragment key={key}>
+        <tr className={'sqm-parent '+(i%2?'sqm-alt':'')}>
+          <td className="sqm-state">{firstOfState?row.state:''}</td>
+          <th scope="row"><button type="button" aria-expanded={open} title={open?'Collapse stages':'Expand stages'} onClick={()=>toggle(key)}><span className="sqm-chevron">{open?'▾':'▸'}</span>{key}</button></th>
+          {sprints.map(s=><Cell key={s} goals={allGoals(row).filter(g=>g.sprint===s)}/>)}
+        </tr>
+        {open&&workspaceStages(row).map(stage=>{
+          const stageKey=key+'|'+stage,stageOpen=!!expanded[stageKey],goals=stageGoals(row,stage);
+          return <React.Fragment key={stage}>
+            <tr className="sqm-stage-row"><td></td><th scope="row"><button type="button" aria-expanded={stageOpen} onClick={()=>toggle(stageKey)}><span className="sqm-chevron">{stageOpen?'▾':'▸'}</span>{stage}</button></th>{sprints.map(s=><Cell key={s} goals={goals.filter(g=>g.sprint===s)}/>)}</tr>
+            {stageOpen&&goals.map((g,j)=><tr className="sqm-goal-row" key={g.sprint+'|'+g.name+'|'+j}><td></td><th scope="row" title={g.name}>{g.name}{g.stretch?' · Stretch':''}</th>{sprints.map(s=><td key={s} className={s===g.sprint?'sqm-cell sqm-'+g.status:'sqm-empty'}>{s===g.sprint?statusText[g.status]:''}</td>)}</tr>)}
+          </React.Fragment>;
+        })}
       </React.Fragment>;
-     })}
-    </React.Fragment>;
-   })}</tbody></table></div>
-  <p className="sqm-hint">Shows outcomes explicitly recorded in the planning data. This matrix does not recalculate the official sprint achievement percentage.</p>
+    })}</tbody>
+  </table></div>
  </section>;
 }

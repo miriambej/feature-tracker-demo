@@ -491,11 +491,18 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 .app .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending){background:#e5e5e5!important;color:#818181!important}
 .app.light .ds-board .ds-table tbody tr:hover>td,
 .app .ds-board .ds-table tbody tr:hover>td{box-shadow:none}
+/* Keep State and Feature text consistent with active rows. */
 .app.light .ds-board .ds-table tbody tr.ds-on-hold>th,
-.app.light .ds-board .ds-table tbody tr.ds-on-hold>td:not(.ds-cell){color:#939393}
+.app.light .ds-board .ds-table tbody tr.ds-on-hold>td:not(.ds-cell),
+.app .ds-board .ds-table tbody tr.ds-on-hold>th,
+.app .ds-board .ds-table tbody tr.ds-on-hold>td:not(.ds-cell){color:#1d1d1d!important}
 .app.light .ds-board .ds-table .ds-state{color:#666}
 .app.light .ds-board .ds-summary h3{color:#111}
 .app.light .ds-board .ds-table thead th{color:#666;background:transparent}
 .app.light .ds-board .ds-outcomes td.ds-achieved{background:#cdf1d8!important}
 .app.light .ds-board .ds-outcomes td.ds-stretch{background:#00a85a!important}
 .app.light .ds-board .ds-outcomes td.ds-missed{background:#ed8032!important}
+
+/* On-hold label stays black, while only non-goal sprint cells are muted. */
+.app.light .ds-board .ds-table tbody tr.ds-on-hold>td.ds-state,
+.app .ds-board .ds-table tbody tr.ds-on-hold>td.ds-state{color:#1d1d1d!important}

@@ -1,4 +1,4 @@
-# Production refresh: sprint review summary with automated counts, manual RAG and optional F05.
+# Production refresh: side-by-side Sprint Review summaries with automated and manual metrics.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

@@ -1,4 +1,4 @@
-# Production refresh: automated Sprint Review summary with saved manual RAG values and SVG export.
+# Production refresh: sprint review summary with automated counts, manual RAG and optional F05.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

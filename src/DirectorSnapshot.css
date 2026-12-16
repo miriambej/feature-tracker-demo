@@ -33,7 +33,9 @@
 .ds-cell.ds-achieved{background:#8dea88;color:#565656}
 .ds-cell.ds-stretch{background:#008a00;color:#fff}
 /* Completion is a status across later sprints, not a stretch achievement. */
-.ds-cell.ds-completed{background:#256a49;color:#fff;font-weight:500}
+/* Quiet post-closure timeline: pale sage-grey instead of a success/goal green. */
+.ds-cell.ds-completed{background:#e5ece8;color:#5a7165;font-weight:400}
+.ds-cell.ds-completed-start{box-shadow:inset 3px 0 #56826c}
 .ds-cell.ds-missed{background:#ff1010;color:#fff;font-weight:700}
 .ds-cell.ds-pending{background:#ffda00;color:#666}
 .ds-cell.ds-planned{background:transparent;color:#737373}

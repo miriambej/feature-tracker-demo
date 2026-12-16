@@ -230,7 +230,7 @@ export default function DirectorSnapshot({allocations=[],features=[],reportFeatu
  async function copySnapshot(){
   setNotice('Preparing snapshot…');
   try{
-   const canvas=await html2canvas(capture.current,{backgroundColor:'#ffffff',scale:2,logging:false,useCORS:true,scrollX:0,scrollY:-window.scrollY});
+   const canvas=await html2canvas(capture.current,{backgroundColor:'#ffffff',scale:3,logging:false,useCORS:true,scrollX:0,scrollY:-window.scrollY});
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
    if(!blob)throw Error('PNG could not be generated');
    if(navigator.clipboard?.write&&typeof ClipboardItem!=='undefined'){
@@ -242,7 +242,7 @@ export default function DirectorSnapshot({allocations=[],features=[],reportFeatu
  async function downloadPNG(){
   try{
    const canvas=await html2canvas(capture.current,{backgroundColor:'#fff',scale:2,logging:false,useCORS:true,scrollX:0,scrollY:-window.scrollY});
-   const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='director-snapshot-'+quarter+'.png';a.click();setNotice('PNG downloaded.');
+   const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='director-snapshot-'+quarter+'-high-res.png';a.click();setNotice('High-resolution PNG downloaded.');
   }catch{setNotice('Could not capture the snapshot.');}
  }
  return <section className="ds-wrap">

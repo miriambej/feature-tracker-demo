@@ -213,8 +213,9 @@ export default function DirectorSnapshot({allocations=[],features=[],reportFeatu
        })}
       </tr>)}
      </React.Fragment>;
-    })}</tbody></table>
-   <div className="ds-predict"><span>Predictability:</span>{result.sprints.map(s=><b key={s}>{result.stats[s].predictability==null?'':result.stats[s].predictability+'%'}</b>)}</div>
+    })}</tbody>
+    <tfoot><tr className="ds-predict-row"><th colSpan={2}>Predictability:</th>{result.sprints.map(s=><td key={s}>{result.stats[s].predictability==null?'':result.stats[s].predictability+'%'}</td>)}</tr></tfoot>
+   </table>
   </div>
   <aside className="ds-summary">
    <h3>Features Completed in {quarter}</h3>

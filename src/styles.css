@@ -478,7 +478,7 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
   min-height:0!important;line-height:1.2!important;text-decoration:none
 }
 .app.light .ds-board .ds-table tbody tr.ds-alt>th,
-.app.light .ds-board .ds-table tbody tr.ds-alt>td:not(.ds-cell){background:#edf1f5}
+.app.light .ds-board .ds-table tbody tr.ds-alt>td:not(.ds-cell){background:#f3f5f7}
 .app.light .ds-board .ds-table tbody tr.ds-child>th,
 .app.light .ds-board .ds-table tbody tr.ds-child>td:not(.ds-cell){background:#f7f7f7}
 .app.light .ds-board .ds-table tbody td.ds-achieved{background:#8dea88;color:#565656}
@@ -514,6 +514,6 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 
 /* Director Snapshot: readable alternating neutral rows, while goal outcomes retain their own colours. */
 .app.light .ds-board .ds-table tbody tr.ds-main.ds-alt:not(.ds-on-hold)>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed),
-.app .ds-board .ds-table tbody tr.ds-main.ds-alt:not(.ds-on-hold)>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed){background:#edf1f5!important}
+.app .ds-board .ds-table tbody tr.ds-main.ds-alt:not(.ds-on-hold)>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed){background:#f3f5f7!important}
 .app.light .ds-board .ds-table tbody td.ds-completed,
 .app .ds-board .ds-table tbody td.ds-completed{background:#256a49!important;color:#fff!important;font-weight:500}

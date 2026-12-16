@@ -6,7 +6,7 @@
 .ds-buttons button:first-child{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:700}
 .ds-notice{font-size:12px;margin:0 0 8px}
 .ds-viewport{width:100%;min-width:0;overflow-x:auto}
-.ds-board{box-sizing:border-box;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,4fr) minmax(230px,1fr);gap:16px;padding:4px 5px 5px;background:#fff;color:#1d1d1d;font-family:Arial,Helvetica,sans-serif;font-size:14px}
+.ds-board{box-sizing:border-box;width:max-content;min-width:0;max-width:none;display:grid;grid-template-columns:max-content 235px;gap:8px;padding:4px 5px 5px;background:#fff;color:#1d1d1d;font-family:Arial,Helvetica,sans-serif;font-size:14px}
 .ds-board *{box-sizing:border-box}
 .ds-matrix{min-width:0;width:max-content;max-width:100%}
 .ds-matrix h3{margin:0 0 3px;padding:0 0 3px;border-bottom:1px solid #aaa;font-size:16px;color:#666;line-height:1.18;font-weight:700}
@@ -16,12 +16,12 @@
 .ds-table thead th{text-align:left;color:#626262;border-bottom:1px solid #888;padding:3px 2px 4px;font-weight:700;font-size:12.5px;white-space:nowrap;line-height:1.1}
 .ds-table thead th:nth-child(n+3){text-align:center}
 .ds-table tbody tr{height:19px}
-.ds-table tbody th:nth-child(2){white-space:nowrap;max-width:none}
+.ds-table tbody th:nth-child(2){white-space:nowrap;max-width:none;padding-right:10px}
 .ds-table tbody .ds-cell{min-width:80px}
 .ds-table tbody th,.ds-table tbody td{padding:1.5px 2px;border-bottom:1px solid #ddd;font-weight:400;text-align:left;vertical-align:middle;font-size:13px;line-height:1.1}
 .ds-table .ds-state{color:#626262;font-weight:700;font-size:11px;vertical-align:top;padding-top:3px;white-space:nowrap}
 .ds-table tr.ds-alt>th,.ds-table tr.ds-alt>td:not(.ds-cell){background:#f1f1f1}
-.ds-table .ds-on-hold>th,.ds-table .ds-on-hold>td:not(.ds-cell){color:#898989}
+.ds-table .ds-on-hold>th,.ds-table .ds-on-hold>td:not(.ds-cell){color:#1d1d1d}
 /* Hold only mutes the feature and neutral history; achieved/missed/goal colours remain intact. */
 .ds-table .ds-on-hold>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending){background:#e5e5e5;color:#8c8c8c}
 .ds-table th button{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;cursor:pointer;text-align:left;padding:0}
@@ -46,9 +46,13 @@
 .ds-outcomes td:first-child{width:78%}
 .ds-outcomes td:nth-child(2){width:22%;text-align:center;font-weight:700;font-size:14px}
 .ds-outcomes .ds-achieved{background:#cdf1d8}.ds-outcomes .ds-stretch{background:#00a85a}.ds-outcomes .ds-missed{background:#ed8032}
-@media(max-width:1050px){.ds-board{min-width:990px;grid-template-columns:minmax(0,4fr) minmax(230px,1fr);gap:10px}.ds-viewport{overflow-x:auto}}
+@media(max-width:1050px){.ds-board{min-width:0;grid-template-columns:max-content 235px;gap:8px}.ds-viewport{overflow-x:auto}}
 @media print{.ds-toolbar,.ds-notice{display:none}.ds-board{width:100%;min-width:0}.ds-viewport{overflow:visible}}
 
 /* Reference-style inset: summary sits at 20% width with whitespace around the KPI tables. */
-.ds-summary{min-width:0;padding:4px 13px 0 10px}
+.ds-summary{min-width:0;padding:3px 6px 0 4px}
 .ds-summary .ds-total,.ds-summary .ds-outcomes{width:100%;max-width:100%}
+
+/* Header and feature labels should share the same dark text, including On hold. */
+.ds-table .ds-on-hold>td.ds-state{color:#1d1d1d}
+.ds-table thead th:nth-child(2){padding-right:10px}

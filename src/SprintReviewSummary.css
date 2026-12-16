@@ -18,8 +18,31 @@
 @media(max-width:850px){.srs-wrap{width:100%;max-width:340px}}
 
 /* Use the empty right-hand space in Sprint Review without affecting either slide export. */
-.sprint-review-dashboard{display:grid;grid-template-columns:minmax(0,380px) minmax(0,340px);align-items:start;column-gap:18px;row-gap:14px}
+/* The top two narrow slide exports must not constrain the full-width Director Snapshot. */
+.sprint-review-dashboard{
+ display:grid;
+ width:100%!important;
+ max-width:none!important;
+ min-width:0;
+ grid-template-columns:380px 340px minmax(0,1fr);
+ align-items:start;
+ column-gap:18px;
+ row-gap:14px;
+}
 .sprint-review-dashboard>.sprint-review-capture{grid-column:1;grid-row:1}
 .sprint-review-dashboard>.srs-wrap{grid-column:2;grid-row:1}
-.sprint-review-dashboard>.ds-wrap{grid-column:1/-1;grid-row:2}
-@media(max-width:790px){.sprint-review-dashboard{grid-template-columns:minmax(0,1fr)}.sprint-review-dashboard>.sprint-review-capture,.sprint-review-dashboard>.srs-wrap,.sprint-review-dashboard>.ds-wrap{grid-column:1;grid-row:auto}}
+.sprint-review-dashboard>.ds-wrap{
+ grid-column:1 / -1;
+ grid-row:2;
+ width:100%!important;
+ max-width:none!important;
+ min-width:0;
+ justify-self:stretch;
+}
+.sprint-review-dashboard>.ds-wrap .ds-viewport{width:100%;max-width:none}
+@media(max-width:790px){
+ .sprint-review-dashboard{grid-template-columns:minmax(0,1fr)}
+ .sprint-review-dashboard>.sprint-review-capture,
+ .sprint-review-dashboard>.srs-wrap,
+ .sprint-review-dashboard>.ds-wrap{grid-column:1;grid-row:auto}
+}

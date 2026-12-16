@@ -1,4 +1,4 @@
-# Production refresh: softer matrix styling and improved table padding.
+# Production refresh: no-wrap summary outcome and sentence-case table headers.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

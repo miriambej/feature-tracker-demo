@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { MIGRATION_FEATURE_NAMES } from "./migrationCatalog.js";
 import SprintPlanning from "./SprintPlanning.jsx";
 import DirectorSnapshot from "./DirectorSnapshot.jsx";
+import { downloadSprintCommitmentsSvg } from "./SprintCommitmentsVector.js";
 import "./styles.css";
 
 const STORAGE_KEY = "feature-tracker-v2-full";
@@ -7676,6 +7677,19 @@ function SprintReview({
     if (!copied) throw new Error("Legacy clipboard copy failed.");
   }
 
+  function downloadSprintReviewVector() {
+    try {
+      const table=document.querySelector(".sprint-review-compact-panel .sprint-review-compact-table");
+      downloadSprintCommitmentsSvg(table,sprint);
+      setCopyStatus("Vector SVG downloaded — insert into PowerPoint for sharp text");
+      window.setTimeout(() => setCopyStatus(""), 3000);
+    } catch (error) {
+      console.error(error);
+      setCopyStatus("Could not export vector image");
+      window.setTimeout(() => setCopyStatus(""), 3000);
+    }
+  }
+
   async function copySprintReviewImage() {
     const source = document.querySelector(".sprint-review-compact-panel");
     if (!source) return;
@@ -7687,7 +7701,7 @@ function SprintReview({
           const { default: html2canvas } = await import("html2canvas");
           const canvas = await html2canvas(source, {
             backgroundColor: "#ffffff",
-            scale: 2,
+            scale: 4,
             useCORS: true,
             logging: false,
           });
@@ -7772,6 +7786,14 @@ function SprintReview({
             >
               <span aria-hidden="true">⧉</span>
             </button>
+            <button
+              type="button"
+              className="sprint-review-svg-button"
+              onClick={downloadSprintReviewVector}
+              title="Download sharp vector image for PowerPoint"
+              aria-label="Download current sprint commitments as SVG"
+              data-html2canvas-ignore="true"
+            >SVG</button>
             {copyStatus && (
               <small className="sprint-review-copy-status" data-html2canvas-ignore="true">
                 {copyStatus}

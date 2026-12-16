@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
 import './DirectorSnapshot.css';
+import { downloadSnapshotSvg } from './DirectorSnapshotVector.js';
 
 // Reuses the goal grouping and classification rules from SprintPlanning.jsx.
 const clean = v => String(v||'').trim().replace(/\s+/g,' ');
@@ -239,14 +240,20 @@ export default function DirectorSnapshot({allocations=[],features=[],reportFeatu
    }else{throw Error('Image clipboard not supported');}
   }catch(e){setNotice('Image copy is unavailable in this browser. Use Download PNG.');}
  }
+ function downloadVector(){
+  try{
+   downloadSnapshotSvg(capture.current,quarter);
+   setNotice('Vector SVG downloaded — insert as a picture in PowerPoint for sharp text at any zoom.');
+  }catch(error){setNotice('Could not export vector image: '+error.message);}
+ }
  async function downloadPNG(){
   try{
-   const canvas=await html2canvas(capture.current,{backgroundColor:'#fff',scale:2,logging:false,useCORS:true,scrollX:0,scrollY:-window.scrollY});
+   const canvas=await html2canvas(capture.current,{backgroundColor:'#fff',scale:4,logging:false,useCORS:true,scrollX:0,scrollY:-window.scrollY});
    const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='director-snapshot-'+quarter+'-high-res.png';a.click();setNotice('High-resolution PNG downloaded.');
   }catch{setNotice('Could not capture the snapshot.');}
  }
  return <section className="ds-wrap">
-  <div className="ds-toolbar"><div><h2>Director Snapshot</h2><span>Presentation-ready view · {quarter} · outcomes from {result.latestSprint}</span></div><div className="ds-buttons"><button type="button" onClick={copySnapshot}>Copy entire snapshot</button><button type="button" onClick={downloadPNG}>Download PNG</button></div></div>
+  <div className="ds-toolbar"><div><h2>Director Snapshot</h2><span>Presentation-ready view · {quarter} · outcomes from {result.latestSprint}</span></div><div className="ds-buttons"><button type="button" onClick={copySnapshot}>Copy entire snapshot</button><button type="button" onClick={downloadPNG}>Download PNG</button><button type="button" onClick={downloadVector} title="Vector image: best clarity when inserted into PowerPoint">Download SVG (sharpest)</button></div></div>
   {notice&&<p role="status" className="ds-notice">{notice}</p>}
   <div className="ds-viewport">{board}</div>
  </section>;

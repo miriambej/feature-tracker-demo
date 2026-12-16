@@ -98,7 +98,10 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
  const stats=Object.fromEntries(sprints.map(s=>{
   const goals=grouped[s].filter(g=>g.classification==='goal');
   const achieved=goals.filter(g=>g.status==='achieved').length;
-  return [s,{goals:goals.length,achieved,missed:goals.filter(g=>g.status==='not_achieved').length,stretch:grouped[s].filter(g=>g.classification==='stretch'&&g.status==='achieved').length,predictability:goals.length?Math.round(100*achieved/goals.length):null}];
+  const missed=goals.filter(g=>g.status==='not_achieved').length;
+  // An unassessed sprint has no predictability result yet; do not report misleading 0%.
+  const hasRecordedGoalOutcome=achieved>0||missed>0;
+  return [s,{goals:goals.length,achieved,missed,stretch:grouped[s].filter(g=>g.classification==='stretch'&&g.status==='achieved').length,predictability:goals.length&&hasRecordedGoalOutcome?Math.round(100*achieved/goals.length):null}];
  }));
  const completed=completedFeatureNames({features:reportFeatures.length?reportFeatures:features,allocations,quarter,getFinalStage});
  const completedNames=new Set(completed.map(r=>lower(r.name)));

@@ -1,4 +1,4 @@
-# Production refresh: high-resolution Director Snapshot PNG and clipboard capture.
+# Production refresh: vector SVG export for sharp PowerPoint text and 4x PNG.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

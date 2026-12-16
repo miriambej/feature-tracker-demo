@@ -1,4 +1,4 @@
-# Production refresh: unlabeled completed cells and subtle light-grey alternating rows.
+# Production refresh: quiet sage-grey closed timeline distinct from achieved and stretch outcomes.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

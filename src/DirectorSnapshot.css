@@ -21,8 +21,8 @@
 .ds-table tbody th,.ds-table tbody td{padding:3px 6px;border-bottom:1px solid #e1e4e8;font-weight:400;text-align:left;vertical-align:middle;font-size:13px;line-height:1.1}
 .ds-table .ds-state{color:#626262;font-weight:700;font-size:11px;vertical-align:top;padding-top:3px;white-space:nowrap}
 /* Subtle but legible zebra striping across the whole neutral row. */
-.ds-table tr.ds-alt>th,.ds-table tr.ds-alt>td:not(.ds-cell){background:#edf1f5}
-.ds-table tbody tr.ds-main.ds-alt:not(.ds-on-hold)>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed){background:#edf1f5}
+.ds-table tr.ds-alt>th,.ds-table tr.ds-alt>td:not(.ds-cell){background:#f3f5f7}
+.ds-table tbody tr.ds-main.ds-alt:not(.ds-on-hold)>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed){background:#f3f5f7}
 .ds-table .ds-on-hold>th,.ds-table .ds-on-hold>td:not(.ds-cell){color:#1d1d1d}
 /* Hold only mutes the feature and neutral history; achieved/missed/goal colours remain intact. */
 .ds-table .ds-on-hold>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed){background:#e5e5e5;color:#8c8c8c}

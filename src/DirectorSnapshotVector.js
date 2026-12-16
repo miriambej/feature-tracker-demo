@@ -24,7 +24,8 @@ export function snapshotVectorSvg(root) {
    if(!text) return;
    const b = rel(node), style = window.getComputedStyle(node);
    const font = parseFloat(style.fontSize) || 12;
-   const x = align==='center' ? b.x+b.w/2 : align==='right' ? b.x+b.w-3 : b.x+3;
+   const leftInset=parseFloat(style.paddingLeft)||0, rightInset=parseFloat(style.paddingRight)||0;
+   const x = align==='center' ? b.x+b.w/2 : align==='right' ? b.x+b.w-rightInset : b.x+leftInset;
    const y = baseline==='top' ? b.y+font : b.y+(b.h+font*.75)/2;
    const color = visibleColor(style.color) || '#222';
    const anchor = align==='center'?'middle':align==='right'?'end':'start';
@@ -37,7 +38,7 @@ export function snapshotVectorSvg(root) {
  root.querySelectorAll('.ds-table thead th,.ds-table tbody th,.ds-table tbody td,.ds-table tfoot th,.ds-table tfoot td').forEach(cell=>{
    const b=rel(cell),style=window.getComputedStyle(cell),background=visibleColor(style.backgroundColor);
    if(background)rectangle(b,background);
-   output.push(`<line x1="${b.x}" y1="${number(b.y+b.h)}" x2="${number(b.x+b.w)}" y2="${number(b.y+b.h)}" stroke="#dddddd" stroke-width=".6"/>`);
+   output.push(`<line x1="${b.x}" y1="${number(b.y+b.h)}" x2="${number(b.x+b.w)}" y2="${number(b.y+b.h)}" stroke="#e1e4e8" stroke-width=".5"/>`);
    const btn=cell.querySelector('button');
    const content=btn?btn.textContent.replace(/^[▸▾]\s*/,''):cell.textContent;
    label(cell,content,{align:cell.matches('.ds-table tfoot th')?'right':cell.matches('.ds-table thead th:nth-child(n+3),.ds-table tfoot td')?'center':'left',weight:cell.tagName==='TH'&&cell.closest('thead')?700:style.fontWeight,clip:true});
@@ -49,10 +50,10 @@ export function snapshotVectorSvg(root) {
  if(summary){
    summary.querySelectorAll('h3').forEach(el=>label(el,el.textContent,{weight:700,clip:true}));
    const total=summary.querySelector('.ds-total');
-   if(total){rectangle(rel(total),'#ffffff','#222222',1);label(total,total.textContent,{align:'center',weight:700});}
+   if(total){rectangle(rel(total),'#ffffff','#b6bcc4',1);label(total,total.textContent,{align:'center',weight:700});}
    summary.querySelectorAll('.ds-outcomes td').forEach(el=>{
       const b=rel(el),sty=window.getComputedStyle(el);
-      rectangle(b,visibleColor(sty.backgroundColor)||'#ffffff','#333333',.7);
+      rectangle(b,visibleColor(sty.backgroundColor)||'#ffffff','#b8bec6',.7);
       label(el,el.textContent,{align:el.cellIndex===1?'center':'left',weight:el.cellIndex===1?700:400,clip:true});
    });
  }

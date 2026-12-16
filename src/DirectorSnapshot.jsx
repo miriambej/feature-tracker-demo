@@ -90,7 +90,7 @@ function completedFeatureNames({features,allocations,quarter,getFinalStage}) {
  });
  return found.filter((row,i)=>found.findIndex(r=>lower(r.name)===lower(row.name)&&r.sprint===row.sprint)===i);
 }
-function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanningMeta={},completedFeatureClosures={},reportFeatures=[],getFinalStage})) {
+function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanningMeta={},completedFeatureClosures={},reportFeatures=[],getFinalStage}) {
  const sprints=Array.from({length:6},(_,i)=>quarter+'S'+(i+1));
  const featureById=new Map(features.map(f=>[f.id,f]));
  const grouped=Object.fromEntries(sprints.map(s=>[s,groupedGoalsForSprint(allocations,s,featureById,sprintPlanningMeta[s])]));

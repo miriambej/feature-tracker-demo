@@ -516,4 +516,6 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 .app.light .ds-board .ds-table tbody tr.ds-main.ds-alt:not(.ds-on-hold)>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed),
 .app .ds-board .ds-table tbody tr.ds-main.ds-alt:not(.ds-on-hold)>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed){background:#f3f5f7!important}
 .app.light .ds-board .ds-table tbody td.ds-completed,
-.app .ds-board .ds-table tbody td.ds-completed{background:#256a49!important;color:#fff!important;font-weight:500}
+.app .ds-board .ds-table tbody td.ds-completed{background:#e5ece8!important;color:#5a7165!important;font-weight:400}
+.app.light .ds-board .ds-table tbody td.ds-completed-start,
+.app .ds-board .ds-table tbody td.ds-completed-start{box-shadow:inset 3px 0 #56826c!important}

@@ -131,13 +131,21 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
    const items=g.bySprint.get(s)||[];
    const sameWorkspaceGoals=grouped[s].filter(x=>lower(x.workspace)===lower(g.name));
    if(!items.length)return {stage:'',tone:''};
+   // The label must describe the work that actually earned the highlighted outcome.
+   // Never paint an unrelated earlier planning stage with a goal's achievement colour.
    const goals=sameWorkspaceGoals.filter(x=>x.classification==='goal');
-   const hasMissed=goals.some(x=>x.status==='not_achieved');
-   const hasStretch=sameWorkspaceGoals.some(x=>x.classification==='stretch'&&x.status==='achieved');
-   const hasAchieved=goals.some(x=>x.status==='achieved');
-   const hasPending=goals.some(x=>x.status==='pending');
-   const tone=hasMissed?'missed':hasStretch?'stretch':hasAchieved?'achieved':hasPending&&goals.length?'pending':'';
-   return {stage:earliestStage(items),tone,detail:items};
+   const missed=goals.filter(x=>x.status==='not_achieved');
+   const stretch=sameWorkspaceGoals.filter(x=>x.classification==='stretch'&&x.status==='achieved');
+   const achieved=goals.filter(x=>x.status==='achieved');
+   const pending=goals.filter(x=>x.status==='pending');
+   const selected=missed.length?missed:stretch.length?stretch:achieved.length?achieved:pending;
+   const tone=missed.length?'missed':stretch.length?'stretch':achieved.length?'achieved':pending.length?'pending':'';
+   return {
+    stage:selected.length?earliestStage(selected):earliestStage(items),
+    tone,
+    detail:items,
+    labelSource:selected.length?'goal':'planned',
+   };
   });
   const featureBreakdown=new Map();
   g.items.forEach(a=>{

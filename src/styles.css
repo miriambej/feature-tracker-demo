@@ -460,3 +460,41 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 @media(max-width:1250px){
   .sprint-planning-grid{grid-template-columns:1fr}
 }
+
+
+/* Director Snapshot: the commitments table remains deliberately narrow for slide copy,
+   but the containing Sprint Review page must fill the viewport. */
+.sprint-review-dashboard{width:100%;max-width:none!important;margin:0}
+.sprint-review-dashboard>.ds-wrap{width:100%;max-width:none}
+.sprint-review-dashboard .sprint-review-capture{width:100%;max-width:500px}
+.app.light .ds-table th,.app.light .ds-table td{color:inherit;background-color:transparent}
+.app.light .ds-table th{border-color:#d5d5d5}
+.app.light .ds-board .ds-table th button,
+.app.light .ds-board .ds-table th button:hover,
+.app .ds-board .ds-table th button,
+.app .ds-board .ds-table th button:hover{
+  background:transparent!important;box-shadow:none!important;border:0!important;
+  color:inherit!important;border-radius:0!important;padding:0!important;
+  min-height:0!important;line-height:1.2!important;text-decoration:none
+}
+.app.light .ds-board .ds-table tbody tr.ds-alt>th,
+.app.light .ds-board .ds-table tbody tr.ds-alt>td:not(.ds-cell){background:#f3f3f3}
+.app.light .ds-board .ds-table tbody tr.ds-child>th,
+.app.light .ds-board .ds-table tbody tr.ds-child>td:not(.ds-cell){background:#f7f7f7}
+.app.light .ds-board .ds-table tbody td.ds-achieved{background:#8dea88;color:#565656}
+.app.light .ds-board .ds-table tbody td.ds-stretch{background:#008a00;color:#fff}
+.app.light .ds-board .ds-table tbody td.ds-missed{background:#ff1010;color:#fff}
+.app.light .ds-board .ds-table tbody td.ds-pending{background:#ffda00;color:#666}
+.app.light .ds-board .ds-table tbody td.ds-planned{background:#d8dadc;color:#737373}
+.app.light .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell,
+.app .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell{background:#d8dadc!important;color:#818181!important}
+.app.light .ds-board .ds-table tbody tr:hover>td,
+.app .ds-board .ds-table tbody tr:hover>td{box-shadow:none}
+.app.light .ds-board .ds-table tbody tr.ds-on-hold>th,
+.app.light .ds-board .ds-table tbody tr.ds-on-hold>td:not(.ds-cell){color:#939393}
+.app.light .ds-board .ds-table .ds-state{color:#666}
+.app.light .ds-board .ds-summary h3{color:#111}
+.app.light .ds-board .ds-table thead th{color:#666;background:transparent}
+.app.light .ds-board .ds-outcomes td.ds-achieved{background:#cdf1d8!important}
+.app.light .ds-board .ds-outcomes td.ds-stretch{background:#00a85a!important}
+.app.light .ds-board .ds-outcomes td.ds-missed{background:#ed8032!important}

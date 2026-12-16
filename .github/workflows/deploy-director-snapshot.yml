@@ -1,4 +1,4 @@
-# Production refresh: remove Director Snapshot title for header-first presentation export.
+# Production refresh: intrinsic Feature-column width and aligned sprint footer.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

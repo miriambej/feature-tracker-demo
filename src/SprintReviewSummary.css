@@ -1,0 +1,18 @@
+.srs-wrap{width:340px;max-width:100%;padding:0 0 6px;font-family:Arial,Helvetica,sans-serif;color:#263b4e}
+.srs-toolbar{display:flex;flex-direction:column;gap:7px;margin-bottom:7px}
+.srs-toolbar h2{font-size:15px;line-height:1.2;white-space:nowrap;margin:0 0 2px;color:#283b4c}
+.srs-toolbar small{font-size:10px;color:#6c7a88}
+.srs-actions{display:flex;gap:7px;flex-wrap:wrap}
+.srs-actions button{border:1px solid #c4ceda;background:#fff;color:#274967;padding:6px 9px;font-size:11px;font-weight:600;line-height:1.1;border-radius:5px;cursor:pointer}
+.srs-actions button:last-child{background:#1e5a9c;color:#fff;border-color:#1e5a9c}
+.srs-graphic{width:312px;max-width:100%;background:#fff}
+.srs-graphic svg{width:100%;height:auto;display:block}
+.srs-inputs{background:#f7f9fc;border:1px solid #d6dce5;border-radius:7px;margin-top:10px;padding:10px}
+.srs-inputs p{font-size:11px;margin:0 0 8px;color:#425466}
+.srs-input-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.srs-input-grid label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;color:#435467}
+.srs-input-grid input{width:100%;min-width:0;border:1px solid #bdc9d4;border-radius:4px;background:#fff;color:#263238;padding:5px 7px;font:inherit;font-size:12px}
+.srs-footnote{font-size:10px;line-height:1.35;color:#69788b;margin:6px 0 0}
+.sprint-review-dashboard .srs-wrap{flex:0 0 auto}
+.sprint-review-dashboard .srs-wrap button{min-height:0}
+@media(max-width:850px){.srs-wrap{width:100%;max-width:340px}}

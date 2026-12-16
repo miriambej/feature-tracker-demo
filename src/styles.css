@@ -478,7 +478,7 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
   min-height:0!important;line-height:1.2!important;text-decoration:none
 }
 .app.light .ds-board .ds-table tbody tr.ds-alt>th,
-.app.light .ds-board .ds-table tbody tr.ds-alt>td:not(.ds-cell){background:#f8f9fa}
+.app.light .ds-board .ds-table tbody tr.ds-alt>td:not(.ds-cell){background:#edf1f5}
 .app.light .ds-board .ds-table tbody tr.ds-child>th,
 .app.light .ds-board .ds-table tbody tr.ds-child>td:not(.ds-cell){background:#f7f7f7}
 .app.light .ds-board .ds-table tbody td.ds-achieved{background:#8dea88;color:#565656}
@@ -487,8 +487,8 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 .app.light .ds-board .ds-table tbody td.ds-pending{background:#ffda00;color:#666}
 .app.light .ds-board .ds-table tbody td.ds-planned{background:transparent;color:#737373}
 /* On-hold rows must never obscure previously achieved, missed or pending goals. */
-.app.light .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending),
-.app .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending){background:#e5e5e5!important;color:#818181!important}
+.app.light .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed),
+.app .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed){background:#e5e5e5!important;color:#818181!important}
 .app.light .ds-board .ds-table tbody tr:hover>td,
 .app .ds-board .ds-table tbody tr:hover>td{box-shadow:none}
 /* Keep State and Feature text consistent with active rows. */
@@ -511,3 +511,9 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 .app.light .ds-board .ds-summary h3{color:#353a40}
 .app.light .ds-board .ds-table thead th{color:#656c75;background:transparent}
 .app.light .ds-board .ds-table tbody tr:not(.ds-on-hold)>th{color:#353a40}
+
+/* Director Snapshot: readable alternating neutral rows, while goal outcomes retain their own colours. */
+.app.light .ds-board .ds-table tbody tr.ds-main.ds-alt:not(.ds-on-hold)>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed),
+.app .ds-board .ds-table tbody tr.ds-main.ds-alt:not(.ds-on-hold)>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed){background:#edf1f5!important}
+.app.light .ds-board .ds-table tbody td.ds-completed,
+.app .ds-board .ds-table tbody td.ds-completed{background:#256a49!important;color:#fff!important;font-weight:500}

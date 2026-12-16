@@ -49,7 +49,48 @@ function groupedGoalsForSprint(allocations,sprint,featureById,meta={}) {
  });
 }
 const isClosedStatus=status=>['uat_done','closed','completed'].includes(lower(status).replace(/\s+/g,'_'));
-function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanningMeta={},completedFeatureClosures={}}) {
+// Same completed-feature criteria as Sprint Planning: complete group or standalone item at its final stage.
+function completedFeatureNames({features,allocations,quarter,getFinalStage}) {
+ if(typeof getFinalStage!=='function')return [];
+ const completedById=new Map();
+ features.forEach(f=>{
+  const finalIndex=stageRank(getFinalStage(f));
+  const achieved=allocations.filter(a=>a.featureId===f.id&&a.achievementStatus==='achieved'&&stageRank(a.stage)>=finalIndex)
+   .map(a=>sprintOf(a.sprint)).filter(Boolean).sort();
+  if(achieved.length)completedById.set(f.id,achieved[achieved.length-1]);
+ });
+ const byWorkspace=new Map();
+ features.forEach(f=>{
+  const name=clean(f.workspace||f.feature_name||'Unknown');
+  if(!byWorkspace.has(name))byWorkspace.set(name,[]);
+  byWorkspace.get(name).push(f);
+ });
+ const found=[];
+ byWorkspace.forEach((items,name)=>{
+  if(!items.every(f=>isClosedStatus(f.status)||completedById.has(f.id)))return;
+  const sprints=items.map(f=>completedById.get(f.id)).filter(s=>s?.startsWith(quarter)).sort();
+  if(sprints.length)found.push({name,sprint:sprints[sprints.length-1]});
+ });
+ const standalone=allocations.filter(a=>!a.featureId&&!a.featureIds?.length&&!a.matchedFeatureIds?.length);
+ const byName=new Map();
+ standalone.forEach(a=>{
+  const name=clean(a.actualFeatureName||a.featureName||a.planningGroup||a.workspaceName||a.workspace||'Planning item');
+  const key=lower(name);
+  if(!byName.has(key))byName.set(key,{name,rows:[]});
+  byName.get(key).rows.push(a);
+ });
+ byName.forEach(({name,rows})=>{
+  const achieved=rows.filter(a=>a.achievementStatus==='achieved'&&sprintOf(a.sprint).startsWith(quarter));
+  if(!achieved.length)return;
+  const highest=Math.max(...achieved.map(a=>stageRank(stageName(a.stage||a.sourceStage))));
+  const max=Math.max(...rows.map(a=>stageRank(stageName(a.stage||a.sourceStage))));
+  if(highest<max)return;
+  const sprints=achieved.filter(a=>stageRank(stageName(a.stage||a.sourceStage))>=max).map(a=>sprintOf(a.sprint)).sort();
+  if(sprints.length)found.push({name,sprint:sprints[sprints.length-1]});
+ });
+ return found.filter((row,i)=>found.findIndex(r=>lower(r.name)===lower(row.name)&&r.sprint===row.sprint)===i);
+}
+function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanningMeta={},completedFeatureClosures={},reportFeatures=[],getFinalStage})) {
  const sprints=Array.from({length:6},(_,i)=>quarter+'S'+(i+1));
  const featureById=new Map(features.map(f=>[f.id,f]));
  const grouped=Object.fromEntries(sprints.map(s=>[s,groupedGoalsForSprint(allocations,s,featureById,sprintPlanningMeta[s])]));
@@ -59,6 +100,8 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
   const achieved=goals.filter(g=>g.status==='achieved').length;
   return [s,{goals:goals.length,achieved,missed:goals.filter(g=>g.status==='not_achieved').length,stretch:grouped[s].filter(g=>g.classification==='stretch'&&g.status==='achieved').length,predictability:goals.length?Math.round(100*achieved/goals.length):null}];
  }));
+ const completed=completedFeatureNames({features:reportFeatures.length?reportFeatures:features,allocations,quarter,getFinalStage});
+ const completedNames=new Set(completed.map(r=>lower(r.name)));
  const map=new Map();
  allocations.forEach(a=>{
   const sprint=sprintOf(a.sprint);
@@ -77,7 +120,7 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
   const related=features.filter(f=>lower(f.workspace||f.feature_name)===lower(g.name));
   const closureKey='group:'+lower(g.name);
   const hasClosure=!!completedFeatureClosures[closureKey];
-  const isClosed=(related.length>0&&related.every(f=>isClosedStatus(f.status)))||hasClosure;
+  const isClosed=completedNames.has(lower(g.name))||(related.length>0&&related.every(f=>isClosedStatus(f.status)))||hasClosure;
   const currentRows=g.bySprint.get(latestDone)||[];
   const latestGoalRows=grouped[latestDone].filter(x=>lower(x.workspace)===lower(g.name));
   const onHold=!isClosed&&!currentRows.length;
@@ -107,14 +150,14 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
   return {name:g.name,state:isClosed?'Closed':'Active',onHold,cells,children,closureKey,isClosed,latestGoalRows};
  }).sort((a,b)=>(a.state==='Active'?0:1)-(b.state==='Active'?0:1)||a.name.localeCompare(b.name));
  // Closure records are the canonical manual signal; completed counts should never include active/on-hold groups.
- const completedCount=rows.filter(r=>r.isClosed).length;
+ const completedCount=completed.length;
  return {sprints,rows,stats,latestSprint,latestStats:stats[latestSprint],completedCount};
 }
 function copyFallbackText(text) {
  const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Clipboard unavailable');
 }
-export default function DirectorSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanningMeta={},completedFeatureClosures={}}){
- const result=useMemo(()=>buildSnapshot({allocations,features,quarter,sprintPlanningMeta,completedFeatureClosures}),[allocations,features,quarter,sprintPlanningMeta,completedFeatureClosures]);
+export default function DirectorSnapshot({allocations=[],features=[],reportFeatures=[],getFinalStage,quarter='26Q2',sprintPlanningMeta={},completedFeatureClosures={}}){
+ const result=useMemo(()=>buildSnapshot({allocations,features,reportFeatures,getFinalStage,quarter,sprintPlanningMeta,completedFeatureClosures}),[allocations,features,reportFeatures,getFinalStage,quarter,sprintPlanningMeta,completedFeatureClosures]);
  const [expanded,setExpanded]=useState({});
  const [notice,setNotice]=useState('');
  const capture=useRef(null);

@@ -6,13 +6,13 @@
 .ds-buttons button:first-child{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:700}
 .ds-notice{font-size:12px;margin:0 0 8px}
 .ds-viewport{width:100%;min-width:0;overflow-x:auto}
-.ds-board{box-sizing:border-box;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(190px,1fr);gap:8px;padding:4px 5px 5px;background:#fff;color:#1d1d1d;font-family:Arial,Helvetica,sans-serif;font-size:14px}
+.ds-board{box-sizing:border-box;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,7fr) minmax(290px,3fr);gap:16px;padding:4px 5px 5px;background:#fff;color:#1d1d1d;font-family:Arial,Helvetica,sans-serif;font-size:14px}
 .ds-board *{box-sizing:border-box}
 .ds-matrix{min-width:0}
 .ds-matrix h3{margin:0 0 3px;padding:0 0 3px;border-bottom:1px solid #aaa;font-size:16px;color:#666;line-height:1.18;font-weight:700}
 .ds-matrix h3 span{font-size:13px;color:#666}
 .ds-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13.5px;line-height:1.05}
-.ds-state-width{width:6.5%}.ds-feature-width{width:36.5%}.ds-sprint-width{width:9.5%}
+.ds-state-width{width:7%}.ds-feature-width{width:40%}.ds-sprint-width{width:8.8333%}
 .ds-table thead th{text-align:left;color:#626262;border-bottom:1px solid #888;padding:3px 2px 4px;font-weight:700;font-size:12.5px;white-space:nowrap;line-height:1.1}
 .ds-table thead th:nth-child(n+3){text-align:center}
 .ds-table tbody tr{height:19px}
@@ -33,16 +33,16 @@
 .ds-cell.ds-planned{background:transparent;color:#737373}
 .ds-table .ds-child>th{padding-left:19px;color:#646464;background:#f4f4f4}
 .ds-table .ds-child>td:not(.ds-cell){background:#f4f4f4}
-.ds-predict{display:grid;grid-template-columns:43% repeat(6,9.5%);align-items:center;margin-top:3px;font-size:13px;line-height:1.15;text-align:center;color:#111}
+.ds-predict{display:grid;grid-template-columns:47% repeat(6,8.8333%);align-items:center;margin-top:3px;font-size:13px;line-height:1.15;text-align:center;color:#111}
 .ds-predict span{text-align:right;padding-right:7px;font-weight:400}
 .ds-predict b{font-weight:400;font-size:14px}
-.ds-summary h3{font-size:14px;line-height:1.15;margin:0 0 5px;color:#080808;font-weight:700}
-.ds-summary h3:nth-of-type(2){margin-top:7px;margin-bottom:5px}
-.ds-total{height:32px;border:1px solid #111;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
-.ds-outcomes{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#000}
-.ds-outcomes td{border:1px solid #222;padding:2px 3px;line-height:1.12}
-.ds-outcomes td:first-child{width:73%}
-.ds-outcomes td:nth-child(2){width:27%;text-align:center;font-weight:700;font-size:13px}
+.ds-summary h3{font-size:16px;line-height:1.2;margin:0 0 7px;color:#080808;font-weight:700}
+.ds-summary h3:nth-of-type(2){margin-top:12px;margin-bottom:7px}
+.ds-total{height:38px;border:1px solid #111;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.ds-outcomes{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;color:#000}
+.ds-outcomes td{border:1px solid #222;padding:5px 7px;line-height:1.18}
+.ds-outcomes td:first-child{width:81%}
+.ds-outcomes td:nth-child(2){width:19%;text-align:center;font-weight:700;font-size:15px}
 .ds-outcomes .ds-achieved{background:#cdf1d8}.ds-outcomes .ds-stretch{background:#00a85a}.ds-outcomes .ds-missed{background:#ed8032}
-@media(max-width:900px){.ds-board{min-width:900px}.ds-viewport{overflow-x:auto}}
+@media(max-width:1050px){.ds-board{min-width:990px;grid-template-columns:minmax(0,7fr) minmax(270px,3fr);gap:10px}.ds-viewport{overflow-x:auto}}
 @media print{.ds-toolbar,.ds-notice{display:none}.ds-board{width:100%;min-width:0}.ds-viewport{overflow:visible}}

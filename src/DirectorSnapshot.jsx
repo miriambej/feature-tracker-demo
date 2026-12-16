@@ -183,7 +183,6 @@ export default function DirectorSnapshot({allocations=[],features=[],reportFeatu
  const cell=(v,key)=> <td key={key} className={'ds-cell '+(v.tone?'ds-'+v.tone:'')} title={v.detail?.map(a=>clean(a.stage)+' — '+(a.achievementStatus||'pending')).join('\n')||''}>{v.stage}</td>;
  const board= <div className="ds-board" ref={capture}>
   <div className="ds-matrix">
-   <h3>Features by Sprints <span>(Filters: {quarter} | S1, S2, S3, S4, S5, S6 · Active sprint: {result.activitySprint})</span></h3>
    <table className="ds-table"><colgroup><col className="ds-state-width"/><col className="ds-feature-width"/>{result.sprints.map(s=><col key={s} className="ds-sprint-width"/>)}</colgroup>
     <thead><tr><th>State</th><th>Feature</th>{result.sprints.map(s=><th key={s}>{s}</th>)}</tr></thead>
     <tbody>{result.rows.map((r,i)=>{

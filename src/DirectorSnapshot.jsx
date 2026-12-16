@@ -197,8 +197,16 @@ export default function DirectorSnapshot({allocations=[],features=[],reportFeatu
        <td></td><th scope="row">{f.name}</th>
        {result.sprints.map(s=>{
         const a=f.bySprint.get(s)||[];
-        const status=a.some(x=>x.achievementStatus==='not_achieved')?'missed':a.some(x=>x.isUnplannedStretch&&x.achievementStatus==='achieved')?'stretch':a.some(x=>x.achievementStatus==='achieved')?'achieved':a.length?'planned':'';
-        return cell({stage:earliestStage(a),tone:status==='planned'?'':status,detail:a},s);
+        const featureGroups=groupedGoalsForSprint(allocations,s,new Map(features.map(x=>[x.id,x])),sprintPlanningMeta[s])
+         .filter(g=>lower(g.name)===lower(f.name)&&lower(g.workspace)===lower(r.name));
+        const goalGroups=featureGroups.filter(g=>g.classification==='goal');
+        const missed=goalGroups.filter(g=>g.status==='not_achieved');
+        const stretch=featureGroups.filter(g=>g.classification==='stretch'&&g.status==='achieved');
+        const achieved=goalGroups.filter(g=>g.status==='achieved');
+        const pending=goalGroups.filter(g=>g.status==='pending');
+        const highlighted=missed.length?missed:stretch.length?stretch:achieved.length?achieved:pending;
+        const tone=missed.length?'missed':stretch.length?'stretch':achieved.length?'achieved':pending.length?'pending':'';
+        return cell({stage:highlighted.length?earliestStage(highlighted):earliestStage(a),tone,detail:a},s);
        })}
       </tr>)}
      </React.Fragment>;

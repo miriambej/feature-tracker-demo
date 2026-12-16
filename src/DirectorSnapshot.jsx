@@ -115,7 +115,10 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
   g.bySprint.get(sprint).push(a);
   g.items.push(a);
  });
- const latestDone=latestSprint;
+ // Activity uses the latest sprint with any allocations (including in-progress work),
+ // not the latest sprint with recorded outcomes.
+ const activitySprint=[...sprints].reverse().find(sp=>allocations.some(a=>sprintOf(a.sprint)===sp))||latestSprint;
+ const latestDone=activitySprint;
  const rows=[...map.values()].map(g=>{
   const related=features.filter(f=>lower(f.workspace||f.feature_name)===lower(g.name));
   const closureKey='group:'+lower(g.name);
@@ -133,7 +136,7 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
    const hasStretch=sameWorkspaceGoals.some(x=>x.classification==='stretch'&&x.status==='achieved');
    const hasAchieved=goals.some(x=>x.status==='achieved');
    const hasPending=goals.some(x=>x.status==='pending');
-   const tone=hasMissed?'missed':hasStretch?'stretch':hasAchieved?'achieved':hasPending?'pending':'planned';
+   const tone=hasMissed?'missed':hasStretch?'stretch':hasAchieved?'achieved':hasPending&&goals.length?'pending':'';
    return {stage:earliestStage(items),tone,detail:items};
   });
   const featureBreakdown=new Map();
@@ -148,10 +151,13 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
   });
   const children=[...featureBreakdown.values()].sort((a,b)=>a.name.localeCompare(b.name));
   return {name:g.name,state:isClosed?'Closed':'Active',onHold,cells,children,closureKey,isClosed,latestGoalRows};
- }).sort((a,b)=>(a.state==='Active'?0:1)-(b.state==='Active'?0:1)||a.name.localeCompare(b.name));
+ }).sort((a,b)=>{
+  const rank=r=>r.isClosed?2:r.onHold?1:0;
+  return rank(a)-rank(b)||a.name.localeCompare(b.name);
+ });
  // Closure records are the canonical manual signal; completed counts should never include active/on-hold groups.
  const completedCount=completed.length;
- return {sprints,rows,stats,latestSprint,latestStats:stats[latestSprint],completedCount};
+ return {sprints,rows,stats,latestSprint,activitySprint,latestStats:stats[latestSprint],completedCount};
 }
 function copyFallbackText(text) {
  const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Clipboard unavailable');
@@ -169,10 +175,13 @@ export default function DirectorSnapshot({allocations=[],features=[],reportFeatu
    <table className="ds-table"><colgroup><col className="ds-state-width"/><col className="ds-feature-width"/>{result.sprints.map(s=><col key={s} className="ds-sprint-width"/>)}</colgroup>
     <thead><tr><th>State</th><th>Feature</th>{result.sprints.map(s=><th key={s}>{s}</th>)}</tr></thead>
     <tbody>{result.rows.map((r,i)=>{
-     const first=i===0||result.rows[i-1].state!==r.state,open=!!expanded[r.name];
+     const section=r.isClosed?'Closed':r.onHold?'Active — On hold':'Active — Working in '+result.activitySprint;
+     const prior=i?result.rows[i-1]:null;
+     const priorSection=prior?(prior.isClosed?'Closed':prior.onHold?'Active — On hold':'Active — Working in '+result.activitySprint):'';
+     const first=i===0||priorSection!==section,open=!!expanded[r.name];
      return <React.Fragment key={r.name}>
       <tr className={'ds-main '+(r.onHold?'ds-on-hold ':'')+(i%2?'ds-alt':'')}>
-       <td className="ds-state">{first?r.state:''}</td>
+       <td className="ds-state">{first?section:''}</td>
        <th scope="row"><button type="button" onClick={()=>toggle(r.name)} aria-expanded={open} title="Show individual features">{r.children.length>1?<span className="ds-arrow">{open?'▾':'▸'}</span>:<span className="ds-arrow ds-faint">▸</span>}{r.name}</button></th>
        {r.cells.map((v,j)=>cell(v,j))}
       </tr>
@@ -181,7 +190,7 @@ export default function DirectorSnapshot({allocations=[],features=[],reportFeatu
        {result.sprints.map(s=>{
         const a=f.bySprint.get(s)||[];
         const status=a.some(x=>x.achievementStatus==='not_achieved')?'missed':a.some(x=>x.isUnplannedStretch&&x.achievementStatus==='achieved')?'stretch':a.some(x=>x.achievementStatus==='achieved')?'achieved':a.length?'planned':'';
-        return cell({stage:earliestStage(a),tone:status,detail:a},s);
+        return cell({stage:earliestStage(a),tone:status==='planned'?'':status,detail:a},s);
        })}
       </tr>)}
      </React.Fragment>;

@@ -1,4 +1,4 @@
-# Production refresh: vector SVG export for sharp PowerPoint text and 4x PNG.
+# Production refresh: remove Director Snapshot title for header-first presentation export.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

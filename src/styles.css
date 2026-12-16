@@ -532,10 +532,10 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 .sprint-review-dashboard .sprint-review-compact-actions{flex-shrink:0}
 .sprint-review-dashboard .sprint-review-compact-table{table-layout:fixed;width:100%;min-width:0}
 .sprint-review-dashboard .sprint-review-compact-table th:nth-child(1),
-.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name{width:54%!important}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name{width:43%!important}
 .sprint-review-dashboard .sprint-review-compact-table th:nth-child(2),
-.sprint-review-dashboard .sprint-review-compact-table .sprint-review-person-cell{width:25%!important}
-.sprint-review-dashboard .sprint-review-compact-table th:nth-child(3){width:21%!important}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-person-cell{width:32%!important}
+.sprint-review-dashboard .sprint-review-compact-table th:nth-child(3){width:25%!important}
 .sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name{
   white-space:normal!important;
   overflow-wrap:break-word;
@@ -560,3 +560,9 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 .sprint-review-dashboard .sprint-review-svg-button{display:inline-flex;align-items:center;justify-content:center;height:28px;min-width:40px;padding:4px 6px;border:1px solid #a6b5c9;border-radius:5px;background:#f5f7fa;color:#294365;font:700 10px Arial,Helvetica,sans-serif;cursor:pointer}
 .sprint-review-dashboard .sprint-review-svg-button:hover{background:#e6edf6}
 .sprint-review-dashboard .sprint-review-compact-actions{gap:5px}
+
+/* Keep the feature-name column deliberately narrow so long names wrap in exports. */
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name strong{
+  width:100%;max-width:100%;white-space:normal!important;
+  overflow-wrap:break-word!important;
+}

@@ -142,7 +142,7 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
    const sameWorkspaceGoals=grouped[s].filter(x=>lower(x.workspace)===lower(g.name));
    // Only fill empty future sprints: never obscure actual goal results or stages.
    if(!items.length)return isClosed&&completionSprint&&s>completionSprint
-    ?{stage:'Completed',tone:'completed',detail:[]}
+    ?{stage:'',tone:'completed',detail:[]}
     :{stage:'',tone:''};
    // The label must describe the work that actually earned the highlighted outcome.
    // Never paint an unrelated earlier planning stage with a goal's achievement colour.

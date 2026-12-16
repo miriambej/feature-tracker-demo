@@ -555,3 +555,8 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 /* Slide-friendly feature wrapping; leave no oversized empty sprint-stage column. */
 .sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name strong{font-size:10.1px!important;line-height:1.23}
 .sprint-review-dashboard .sprint-review-compact-table td:last-child{white-space:normal;overflow-wrap:normal}
+
+/* Compact SVG export is resolution-independent when placed in PowerPoint. */
+.sprint-review-dashboard .sprint-review-svg-button{display:inline-flex;align-items:center;justify-content:center;height:28px;min-width:40px;padding:4px 6px;border:1px solid #a6b5c9;border-radius:5px;background:#f5f7fa;color:#294365;font:700 10px Arial,Helvetica,sans-serif;cursor:pointer}
+.sprint-review-dashboard .sprint-review-svg-button:hover{background:#e6edf6}
+.sprint-review-dashboard .sprint-review-compact-actions{gap:5px}

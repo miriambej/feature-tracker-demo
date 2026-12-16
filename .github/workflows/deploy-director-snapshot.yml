@@ -1,4 +1,4 @@
-# Production refresh: correct feature name wrapping in compact sprint commitments.
+# Production refresh: sidebar-width commitments with PSDES wrapping after Survey.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

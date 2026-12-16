@@ -1,4 +1,4 @@
-# Production refresh: side-by-side Sprint Review summaries with automated and manual metrics.
+# Production refresh: restore full-width Director Snapshot and calculate F05 from Sprint Planning.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

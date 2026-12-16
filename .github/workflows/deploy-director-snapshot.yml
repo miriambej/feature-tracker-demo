@@ -1,4 +1,4 @@
-# Production refresh: tighter summary spacing and black On hold feature labels.
+# Production refresh: softer matrix styling and improved table padding.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

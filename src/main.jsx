@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { MIGRATION_FEATURE_NAMES } from "./migrationCatalog.js";
 import SprintPlanning from "./SprintPlanning.jsx";
 import DirectorSnapshot from "./DirectorSnapshot.jsx";
+import SprintReviewSummary, { SPRINT_REVIEW_MANUAL_KEY } from "./SprintReviewSummary.jsx";
 import { downloadSprintCommitmentsSvg } from "./SprintCommitmentsVector.js";
 import "./styles.css";
 
@@ -4077,6 +4078,7 @@ function DeliveryPlan({
       sprintPlanningDisplay,
       completedFeatureClosures,
       completedFeatureComments,
+      sprintReviewManual: (() => { try { return JSON.parse(localStorage.getItem(SPRINT_REVIEW_MANUAL_KEY)||"{}"); } catch { return {}; } })(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
@@ -4311,6 +4313,10 @@ function DeliveryPlan({
         setSprintPlanningDisplay(data.sprintPlanningDisplay || {});
         setCompletedFeatureClosures(data.completedFeatureClosures || {});
         setCompletedFeatureComments(data.completedFeatureComments || {});
+        if (data.sprintReviewManual && typeof data.sprintReviewManual==="object") {
+          localStorage.setItem(SPRINT_REVIEW_MANUAL_KEY,JSON.stringify(data.sprintReviewManual));
+          window.dispatchEvent(new Event("sprint-review-manual-imported"));
+        }
         setCustomSprints(restoredSprints);
         setImportDiagnostics([]);
         setSprint(nextSprint);
@@ -7855,6 +7861,7 @@ function SprintReview({
           </div>
         </div>
       </div>
+      <SprintReviewSummary sprint={sprint} reviewRows={reviewRows} goalCount={goalCount}/>
       <DirectorSnapshot allocations={allocations} features={[...features, ...prodSupportStories.map(prodSupportStoryFeature)]} quarter={(sprint.match(/^\d{2}Q[1-4]/)?.[0]) || "26Q2"} sprintPlanningMeta={sprintPlanningMeta} completedFeatureClosures={completedFeatureClosures} reportFeatures={reportFeatures} getFinalStage={getFinalStage} />
     </div>
   );}

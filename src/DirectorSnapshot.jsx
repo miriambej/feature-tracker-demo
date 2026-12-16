@@ -142,7 +142,7 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
    const sameWorkspaceGoals=grouped[s].filter(x=>lower(x.workspace)===lower(g.name));
    // Only fill empty future sprints: never obscure actual goal results or stages.
    if(!items.length)return isClosed&&completionSprint&&s>completionSprint
-    ?{stage:'',tone:'completed',detail:[]}
+    ?{stage:'',tone:'completed',completionStart:sprints.indexOf(s)===sprints.indexOf(completionSprint)+1,detail:[]}
     :{stage:'',tone:''};
    // The label must describe the work that actually earned the highlighted outcome.
    // Never paint an unrelated earlier planning stage with a goal's achievement colour.
@@ -189,7 +189,7 @@ export default function DirectorSnapshot({allocations=[],features=[],reportFeatu
  const [notice,setNotice]=useState('');
  const capture=useRef(null);
  const toggle=key=>setExpanded(p=>({...p,[key]:!p[key]}));
- const cell=(v,key)=> <td key={key} className={'ds-cell '+(v.tone?'ds-'+v.tone:'')} title={v.detail?.map(a=>clean(a.stage)+' — '+(a.achievementStatus||'pending')).join('\n')||''}>{v.stage}</td>;
+ const cell=(v,key)=> <td key={key} className={'ds-cell '+(v.tone?'ds-'+v.tone:'')+(v.completionStart?' ds-completed-start':'')} title={v.tone==='completed'?'Closed — no further work planned':v.detail?.map(a=>clean(a.stage)+' — '+(a.achievementStatus||'pending')).join('\n')||''}>{v.stage}</td>;
  const board= <div className="ds-board" ref={capture}>
   <div className="ds-matrix">
    <table className="ds-table"><colgroup><col className="ds-state-width"/><col className="ds-feature-width"/>{result.sprints.map(s=><col key={s} className="ds-sprint-width"/>)}</colgroup>

@@ -6,7 +6,7 @@
 .ds-buttons button:first-child{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:700}
 .ds-notice{font-size:12px;margin:0 0 8px}
 .ds-viewport{width:100%;min-width:0;overflow-x:auto}
-.ds-board{box-sizing:border-box;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,7fr) minmax(290px,3fr);gap:16px;padding:4px 5px 5px;background:#fff;color:#1d1d1d;font-family:Arial,Helvetica,sans-serif;font-size:14px}
+.ds-board{box-sizing:border-box;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,4fr) minmax(230px,1fr);gap:16px;padding:4px 5px 5px;background:#fff;color:#1d1d1d;font-family:Arial,Helvetica,sans-serif;font-size:14px}
 .ds-board *{box-sizing:border-box}
 .ds-matrix{min-width:0}
 .ds-matrix h3{margin:0 0 3px;padding:0 0 3px;border-bottom:1px solid #aaa;font-size:16px;color:#666;line-height:1.18;font-weight:700}
@@ -36,13 +36,17 @@
 .ds-predict{display:grid;grid-template-columns:47% repeat(6,8.8333%);align-items:center;margin-top:3px;font-size:13px;line-height:1.15;text-align:center;color:#111}
 .ds-predict span{text-align:right;padding-right:7px;font-weight:400}
 .ds-predict b{font-weight:400;font-size:14px}
-.ds-summary h3{font-size:16px;line-height:1.2;margin:0 0 7px;color:#080808;font-weight:700}
+.ds-summary h3{font-size:14px;line-height:1.2;margin:0 0 7px;color:#080808;font-weight:700}
 .ds-summary h3:nth-of-type(2){margin-top:12px;margin-bottom:7px}
-.ds-total{height:38px;border:1px solid #111;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
-.ds-outcomes{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;color:#000}
-.ds-outcomes td{border:1px solid #222;padding:5px 7px;line-height:1.18}
-.ds-outcomes td:first-child{width:81%}
-.ds-outcomes td:nth-child(2){width:19%;text-align:center;font-weight:700;font-size:15px}
+.ds-total{height:34px;border:1px solid #111;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.ds-outcomes{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#000}
+.ds-outcomes td{border:1px solid #222;padding:5px 6px;line-height:1.18}
+.ds-outcomes td:first-child{width:78%}
+.ds-outcomes td:nth-child(2){width:22%;text-align:center;font-weight:700;font-size:14px}
 .ds-outcomes .ds-achieved{background:#cdf1d8}.ds-outcomes .ds-stretch{background:#00a85a}.ds-outcomes .ds-missed{background:#ed8032}
-@media(max-width:1050px){.ds-board{min-width:990px;grid-template-columns:minmax(0,7fr) minmax(270px,3fr);gap:10px}.ds-viewport{overflow-x:auto}}
+@media(max-width:1050px){.ds-board{min-width:990px;grid-template-columns:minmax(0,4fr) minmax(230px,1fr);gap:10px}.ds-viewport{overflow-x:auto}}
 @media print{.ds-toolbar,.ds-notice{display:none}.ds-board{width:100%;min-width:0}.ds-viewport{overflow:visible}}
+
+/* Reference-style inset: summary sits at 20% width with whitespace around the KPI tables. */
+.ds-summary{min-width:0;padding:4px 13px 0 10px}
+.ds-summary .ds-total,.ds-summary .ds-outcomes{width:100%;max-width:100%}

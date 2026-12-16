@@ -131,10 +131,19 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
   const currentRows=g.bySprint.get(latestDone)||[];
   const latestGoalRows=grouped[latestDone].filter(x=>lower(x.workspace)===lower(g.name));
   const onHold=!isClosed&&!currentRows.length;
+  // A completed feature remains completed in subsequent sprint columns. Use the
+  // last sprint containing work as the earliest reliable end-of-delivery boundary.
+  // A recorded completion sprint can move this boundary later, never earlier.
+  const completedRecord=completed.find(r=>lower(r.name)===lower(g.name));
+  const lastWorkSprint=[...g.bySprint.keys()].filter(s=>sprints.includes(s)).sort().at(-1);
+  const completionSprint=isClosed?[lastWorkSprint,completedRecord?.sprint].filter(s=>sprints.includes(s)).sort().at(-1):null;
   const cells=sprints.map(s=>{
    const items=g.bySprint.get(s)||[];
    const sameWorkspaceGoals=grouped[s].filter(x=>lower(x.workspace)===lower(g.name));
-   if(!items.length)return {stage:'',tone:''};
+   // Only fill empty future sprints: never obscure actual goal results or stages.
+   if(!items.length)return isClosed&&completionSprint&&s>completionSprint
+    ?{stage:'Completed',tone:'completed',detail:[]}
+    :{stage:'',tone:''};
    // The label must describe the work that actually earned the highlighted outcome.
    // Never paint an unrelated earlier planning stage with a goal's achievement colour.
    const goals=sameWorkspaceGoals.filter(x=>x.classification==='goal');

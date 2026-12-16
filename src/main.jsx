@@ -7861,7 +7861,7 @@ function SprintReview({
           </div>
         </div>
       </div>
-      <SprintReviewSummary sprint={sprint} reviewRows={reviewRows} goalCount={goalCount}/>
+      <SprintReviewSummary sprint={sprint} reviewRows={reviewRows} goalCount={goalCount} sprintPlanningMeta={sprintPlanningMeta}/>
       <DirectorSnapshot allocations={allocations} features={[...features, ...prodSupportStories.map(prodSupportStoryFeature)]} quarter={(sprint.match(/^\d{2}Q[1-4]/)?.[0]) || "26Q2"} sprintPlanningMeta={sprintPlanningMeta} completedFeatureClosures={completedFeatureClosures} reportFeatures={reportFeatures} getFinalStage={getFinalStage} />
     </div>
   );}

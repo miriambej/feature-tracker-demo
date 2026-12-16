@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MIGRATION_FEATURE_NAMES } from "./migrationCatalog.js";
 import SprintPlanning from "./SprintPlanning.jsx";
-import SprintQuarterMatrix from "./SprintQuarterMatrix.jsx";
+import DirectorSnapshot from "./DirectorSnapshot.jsx";
 import "./styles.css";
 
 const STORAGE_KEY = "feature-tracker-v2-full";
@@ -7450,6 +7450,8 @@ function SprintReview({
   customSprints,
   features,
   prodSupportStories,
+  sprintPlanningMeta,
+  completedFeatureClosures,
 }) {
   const reviewAllocationWorkspace = (allocation) =>
     normaliseWorkspaceName(
@@ -7829,7 +7831,7 @@ function SprintReview({
           </div>
         </div>
       </div>
-      <SprintQuarterMatrix allocations={allocations} features={[...features, ...prodSupportStories.map(prodSupportStoryFeature)]} quarter={(sprint.match(/^\d{2}Q[1-4]/)?.[0]) || "26Q2"} />
+      <DirectorSnapshot allocations={allocations} features={[...features, ...prodSupportStories.map(prodSupportStoryFeature)]} quarter={(sprint.match(/^\d{2}Q[1-4]/)?.[0]) || "26Q2"} sprintPlanningMeta={sprintPlanningMeta} completedFeatureClosures={completedFeatureClosures} />
     </div>
   );}
 
@@ -8357,6 +8359,8 @@ function App() {
           customSprints={customSprints}
           features={features}
           prodSupportStories={prodSupportStories}
+          sprintPlanningMeta={sprintPlanningMeta}
+          completedFeatureClosures={completedFeatureClosures}
         />
       )}
       <FeatureModal

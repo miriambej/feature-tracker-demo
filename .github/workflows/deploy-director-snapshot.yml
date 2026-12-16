@@ -1,4 +1,4 @@
-# Production refresh: intrinsic Feature-column width and aligned sprint footer.
+# Production refresh: tighter summary spacing and black On hold feature labels.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

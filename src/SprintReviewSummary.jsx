@@ -65,8 +65,8 @@ function renderSvg({sprint,metrics,manual}){
  rows.forEach((row,i)=>{
   const y=start+i*step;
   content+=`<rect x="0" y="${y}" width="${left}" height="${step}" fill="${row.bg||'#fff'}" stroke="#202020" stroke-width="1.4"/><rect x="${left}" y="${y}" width="${right}" height="${step}" fill="#fff" stroke="#202020" stroke-width="1.4"/>`;
-  content+=`<text x="7" y="${y+18}" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="${row.bold?700:400}" fill="${row.labelColor||'#333333'}">${safe(row.label)}</text>`;
-  content+=`<text x="${left+right/2}" y="${y+18}" font-family="Arial,Helvetica,sans-serif" font-size="13" text-anchor="middle" font-weight="${row.bold?700:400}" fill="#20252a">${safe(row.value)}</text>`;
+  content+=`<text x="7" y="${y+20}" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="${row.bold?700:400}" fill="${row.labelColor||'#333333'}">${safe(row.label)}</text>`;
+  content+=`<text x="${left+right/2}" y="${y+20}" font-family="Arial,Helvetica,sans-serif" font-size="16" text-anchor="middle" font-weight="${row.bold?700:400}" fill="#20252a">${safe(row.value)}</text>`;
  });
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="Sprint Review metrics table for ${safe(sprint)}">${content}</svg>`;
 

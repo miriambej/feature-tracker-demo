@@ -7499,7 +7499,7 @@ function SprintReview({
     })?.sprint;
     return datedSprint && sprintOptions.includes(datedSprint)
       ? datedSprint
-      : sprintOptions[0] || "";
+      : sprintOptions[sprintOptions.length-1] || "";
   }, [sprintOptions.join("|")]);
   const [sprint, setSprint] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
@@ -7862,7 +7862,7 @@ function SprintReview({
         </div>
       </div>
       <SprintReviewSummary sprint={sprint} reviewRows={reviewRows} goalCount={goalCount} sprintPlanningMeta={sprintPlanningMeta}/>
-      <DirectorSnapshot allocations={allocations} features={[...features, ...prodSupportStories.map(prodSupportStoryFeature)]} quarter={(sprint.match(/^\d{2}Q[1-4]/)?.[0]) || "26Q2"} sprintPlanningMeta={sprintPlanningMeta} completedFeatureClosures={completedFeatureClosures} reportFeatures={reportFeatures} getFinalStage={getFinalStage} />
+      <DirectorSnapshot allocations={allocations} features={[...features, ...prodSupportStories.map(prodSupportStoryFeature)]} quarter={(sprint.match(/^\d{2}Q[1-4]/)?.[0]) || "26Q2"} selectedSprint={sprint} onSprintChange={setSprint} sprintPlanningMeta={sprintPlanningMeta} completedFeatureClosures={completedFeatureClosures} reportFeatures={reportFeatures} getFinalStage={getFinalStage} />
     </div>
   );}
 

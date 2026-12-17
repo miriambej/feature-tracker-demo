@@ -12,14 +12,14 @@
 .ds-matrix h3{margin:0 0 3px;padding:0 0 3px;border-bottom:1px solid #aaa;font-size:16px;color:#666;line-height:1.18;font-weight:700}
 .ds-matrix h3 span{font-size:13px;color:#666}
 .ds-table{border-collapse:collapse;width:max-content;max-width:none;table-layout:auto;font-size:13.5px;line-height:1.05}
-.ds-state-width{width:64px}.ds-feature-width{width:auto}.ds-sprint-width{width:88px}
-.ds-table thead th{text-align:left;color:#626262;border-bottom:1px solid #b4bac0;padding:5px 6px 6px;font-weight:700;font-size:12.5px;white-space:nowrap;line-height:1.1}
+.ds-state-width{width:64px}.ds-feature-width{width:auto}.ds-sprint-width{width:103px}
+.ds-table thead th{text-align:left;color:#626262;border-bottom:1px solid #b4bac0;padding:5px 6px 6px;font-weight:700;font-size:13.5px;white-space:nowrap;line-height:1.12}
 .ds-table thead th:nth-child(n+3){text-align:center}
-.ds-table tbody tr{height:22px}
+.ds-table tbody tr{height:25px}
 .ds-table tbody th:nth-child(2){white-space:nowrap;max-width:none;padding-right:14px}
-.ds-table tbody .ds-cell{min-width:88px}
-.ds-table tbody th,.ds-table tbody td{padding:3px 6px;border-bottom:1px solid #e1e4e8;font-weight:400;text-align:left;vertical-align:middle;font-size:13px;line-height:1.1}
-.ds-table .ds-state{color:#626262;font-weight:700;font-size:11px;vertical-align:top;padding-top:3px;white-space:nowrap}
+.ds-table tbody .ds-cell{min-width:103px}
+.ds-table tbody th,.ds-table tbody td{padding:3px 6px;border-bottom:1px solid #e1e4e8;font-weight:400;text-align:left;vertical-align:middle;font-size:14px;line-height:1.13}
+.ds-table .ds-state{color:#626262;font-weight:700;font-size:12.5px;vertical-align:top;padding-top:3px;white-space:nowrap}
 /* Subtle but legible zebra striping across the whole neutral row. */
 .ds-table tr.ds-alt>th,.ds-table tr.ds-alt>td:not(.ds-cell){background:#f3f5f7}
 .ds-table tbody tr.ds-main.ds-alt:not(.ds-on-hold)>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed){background:#f3f5f7}
@@ -29,7 +29,7 @@
 .ds-table th button{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;cursor:pointer;text-align:left;padding:0}
 .ds-table th button:hover{text-decoration:underline}
 .ds-arrow{display:inline-block;width:12px;color:#a0a0a0;font-size:10px}.ds-faint{opacity:0}.ds-table th button:hover .ds-faint{opacity:1}
-.ds-table tbody .ds-cell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding-left:6px;padding-right:6px;font-size:13px;letter-spacing:0}
+.ds-table tbody .ds-cell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding-left:7px;padding-right:7px;font-size:14px;letter-spacing:0}
 .ds-cell.ds-achieved{background:#8dea88;color:#565656}
 .ds-cell.ds-stretch{background:#008a00;color:#fff}
 /* Completion is a status across later sprints, not a stretch achievement. */
@@ -47,7 +47,7 @@
 .ds-summary h3{font-size:14px;line-height:1.25;margin:0 0 9px;color:#353a40;font-weight:700}
 .ds-summary h3:nth-of-type(2){margin-top:12px;margin-bottom:7px}
 .ds-total{height:38px;border:1px solid #b6bcc4;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
-.ds-outcomes{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#343a40}
+.ds-outcomes{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px;color:#343a40}
 .ds-outcomes td{border:1px solid #b8bec6;padding:8px 10px;line-height:1.3}
 .ds-outcomes td:first-child{width:82%;white-space:nowrap}
 .ds-outcomes td:nth-child(2){width:18%;text-align:center;font-weight:700;font-size:14px}

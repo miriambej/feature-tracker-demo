@@ -1,4 +1,4 @@
-# Production refresh: unified executive slide typography, borders and meaningful status colours.
+# Production refresh: show post-completion green sprint cells for delivered features and workspaces.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

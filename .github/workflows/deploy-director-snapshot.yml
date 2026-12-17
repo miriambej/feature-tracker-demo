@@ -1,4 +1,4 @@
-# Production refresh: full current quarter roadmap, independently selected prior sprint outcomes.
+# Production refresh: larger Director Snapshot feature names and sprint-stage fonts for SVG.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

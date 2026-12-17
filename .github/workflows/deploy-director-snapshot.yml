@@ -1,4 +1,4 @@
-# Production refresh: historical as-of-sprint Director Snapshot above commitments and performance summary.
+# Production refresh: full current quarter roadmap, independently selected prior sprint outcomes.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

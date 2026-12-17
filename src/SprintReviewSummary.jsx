@@ -51,22 +51,22 @@ function renderSvg({sprint,metrics,manual}){
  const W=300,left=214,right=W-left,start=0,step=27;
  const rows=[
   {label:'Total In-flight Features',value:metrics.inFlight},
-  {label:'Goals',value:metrics.goals,bg:'#fff200',bold:true},
+  {label:'Goals',value:metrics.goals,bg:'#ffe35b',bold:true},
   ...categories.map(([key,label])=>({label,value:metrics.stages[key]})),
-  {label:'On Hold',value:blankNumber(manual.onHold),bg:'#dedede'},
-  {label:'Blocked',value:blankNumber(manual.blocked),bg:'#f7cda9'},
+  {label:'On Hold',value:blankNumber(manual.onHold),bg:'#e5e9ed'},
+  {label:'Blocked',value:blankNumber(manual.blocked),bg:'#f6d4b8'},
   {label:'Not Required',value:blankNumber(manual.notRequired)},
-  {label:'Red',value:blankNumber(manual.red),bg:'#f8cbd3',labelColor:'#a52739'},
-  {label:'Amber',value:blankNumber(manual.amber),bg:'#ffedac',labelColor:'#956800'},
-  {label:'Green',value:blankNumber(manual.green),bg:'#c8ecd1',labelColor:'#177343'},
+  {label:'Red',value:blankNumber(manual.red),bg:'#f8cbd3'},
+  {label:'Amber',value:blankNumber(manual.amber),bg:'#ffedac'},
+  {label:'Green',value:blankNumber(manual.green),bg:'#c8ecd1'},
  ];
  const h=rows.length*step;
  let content=`<rect width="${W}" height="${h}" fill="#ffffff"/>`;
  rows.forEach((row,i)=>{
   const y=start+i*step;
-  content+=`<rect x="0" y="${y}" width="${left}" height="${step}" fill="${row.bg||'#fff'}" stroke="#202020" stroke-width="1.4"/><rect x="${left}" y="${y}" width="${right}" height="${step}" fill="#fff" stroke="#202020" stroke-width="1.4"/>`;
-  content+=`<text x="7" y="${y+20}" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="${row.bold?700:400}" fill="${row.labelColor||'#333333'}">${safe(row.label)}</text>`;
-  content+=`<text x="${left+right/2}" y="${y+20}" font-family="Arial,Helvetica,sans-serif" font-size="16" text-anchor="middle" font-weight="${row.bold?700:400}" fill="#20252a">${safe(row.value)}</text>`;
+  content+=`<rect x="0" y="${y}" width="${left}" height="${step}" fill="${row.bg||'#fff'}" stroke="#b7c1cb" stroke-width="1.1"/><rect x="${left}" y="${y}" width="${right}" height="${step}" fill="#fff" stroke="#b7c1cb" stroke-width="1.1"/>`;
+  content+=`<text x="7" y="${y+20}" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="${row.bold?700:400}" fill="#263746">${safe(row.label)}</text>`;
+  content+=`<text x="${left+right/2}" y="${y+20}" font-family="Arial,Helvetica,sans-serif" font-size="16" text-anchor="middle" font-weight="${row.bold?700:400}" fill="#263746">${safe(row.value)}</text>`;
  });
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="Sprint Review metrics table for ${safe(sprint)}">${content}</svg>`;
 

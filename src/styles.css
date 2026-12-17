@@ -734,3 +734,18 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 .app .allocation-matrix td.allocation-post-completion{
   box-shadow:none!important;
 }
+
+
+/* Match the feature-name button to its fully completed sage row.
+   Keep the button and its keyboard focus state functional. */
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-feature-link,
+.app.light .allocation-matrix tbody tr.allocation-fully-complete .allocation-feature-link,
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-nested-feature-name,
+.app.light .allocation-matrix tbody tr.allocation-fully-complete .allocation-nested-feature-name{
+  background:#e5ece8!important;
+  color:#4c6259!important;
+}
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-feature-link:hover{
+  color:#274d3e!important;
+  text-decoration:underline;
+}

@@ -35,12 +35,13 @@ export function downloadSprintCommitmentsSvg(table,sprint){
   const lineHeight=Math.max(size*1.2,parseFloat(style.lineHeight)||size*1.2);
   const firstY=top?rect.y+(parseFloat(style.paddingTop)||3)+size:
     rect.y+(rect.h-lines.length*lineHeight)/2+size*.94;
-  lines.forEach((line,i)=>parts.push(`<text x="${round(center?(left+rightEdge)/2:left)}" y="${round(firstY+i*lineHeight)}" font-family="Arial,Helvetica,sans-serif" font-size="${round(size)}" font-weight="${xml(weight)}" fill="${xml(style.color||'#253248')}" text-anchor="${center?'middle':'start'}">${xml(line)}</text>`));
+  lines.forEach((line,i)=>parts.push(`<text x="${round(center?(left+rightEdge)/2:left)}" y="${round(firstY+i*lineHeight)}" font-family="Arial,Helvetica,sans-serif" font-size="${round(size)}" font-weight="${xml(weight)}" fill="${xml('#263746')}" text-anchor="${center?'middle':'start'}">${xml(line)}</text>`));
  };
  table.querySelectorAll('thead th,tbody td').forEach(cell=>{
   const r=getRect(cell),sty=window.getComputedStyle(cell);
   const bg=fill(sty.backgroundColor)||'#ffffff';
-  parts.push(`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${xml(bg)}" stroke="#dde1e6" stroke-width=".6"/>`);
+  parts.push(`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${xml(bg)}" stroke="#b7c1cb" stroke-width="1"/>`);
+  // Keep the vector text color consistent with the presentation palette.
   const isFeature=cell.classList.contains('sprint-review-workspace-name');
   const isPerson=cell.classList.contains('sprint-review-person-cell');
   if(isFeature){

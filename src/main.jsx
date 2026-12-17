@@ -5182,6 +5182,31 @@ function DeliveryPlan({
     );
     return standaloneMatches.length === 1 ? standaloneMatches[0] : null;
   };
+  // Completion timeline is based on the *actual achieved final stage*, not a
+  // planned goal or a stretch badge. For a workspace, every child must finish.
+  const completionSprintForRow = (row) => {
+    const feature = featureForAllocationMatrixRow(row);
+    const finalStage = feature
+      ? normaliseFinalStage(finalStageByFeatureId[feature.id] || defaultFinalStageForFeature(feature))
+      : DEFAULT_FINAL_STAGE;
+    const targetIndex = finalStageIndex(finalStage);
+    const achievedFinal = row.allocations
+      .filter((a) => a.achievementStatus === "achieved" && stagePlanIndex(a.stage) >= targetIndex)
+      .map((a) => normaliseSprintName(a.sprint))
+      .filter(Boolean)
+      .sort();
+    if (!achievedFinal.length) return null;
+    const completionSprint = achievedFinal[achievedFinal.length - 1];
+    // Any later allocations indicate additional work and must not be hidden
+    // behind a misleading completed background.
+    if (row.allocations.some((a) => normaliseSprintName(a.sprint) > completionSprint)) return null;
+    return completionSprint;
+  };
+  const workspaceCompletionSprint = (group) => {
+    if (!group.features.length) return null;
+    const completed = group.features.map(completionSprintForRow);
+    return completed.every(Boolean) ? completed.sort().at(-1) : null;
+  };
   const editingAllocationRow = editingAllocation
     ? allocations.find((a) => a.id === editingAllocation.id)
     : null;
@@ -5765,9 +5790,12 @@ function DeliveryPlan({
         const sprintAllocs = row.allocations.filter(
           (a) => (a.sprint || "Unscheduled") === sprintId,
         );
+        const completedIn = completionSprintForRow(row);
+        const finishedEarlier = !sprintAllocs.length && completedIn && sprintId > completedIn;
         return (
           <td
-            className="allocation-sprint-cell"
+            className={`allocation-sprint-cell${finishedEarlier ? " allocation-post-completion" : ""}`}
+            title={finishedEarlier ? "Final stage achieved — no further work planned" : undefined}
             key={`${row.key}-${sprintId}`}
           >
             {sprintAllocs.length ? (
@@ -5951,7 +5979,7 @@ function DeliveryPlan({
               ? workspaceMatrixRows.map((group) => (
                   <React.Fragment key={group.key}>
                     <tr className="allocation-workspace-group-row">
-                      <td colSpan={matrixSprints.length + 1}>
+                      <td>
                         <div className="allocation-workspace-group-heading">
                           <div>
                             <strong>{group.workspace}</strong>
@@ -5969,6 +5997,15 @@ function DeliveryPlan({
                           </span>
                         </div>
                       </td>
+                      {matrixSprints.map((sprintId) => {
+                        const completedIn = workspaceCompletionSprint(group);
+                        const finishedEarlier = completedIn && sprintId > completedIn;
+                        return <td
+                          key={`${group.key}-${sprintId}`}
+                          className={finishedEarlier ? "allocation-post-completion" : "allocation-workspace-sprint"}
+                          title={finishedEarlier ? "All workspace user stories finished — no further work planned" : undefined}
+                        />;
+                      })}
                     </tr>
                     {group.features.map((row) =>
                       renderAllocationFeatureRow(row, {

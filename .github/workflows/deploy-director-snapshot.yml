@@ -1,4 +1,4 @@
-# Production refresh: align Delivery Plan achieved and completed greens with Director Snapshot palette.
+# Production refresh: muted sage entire closed workspace and feature rows, without repeated borders.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

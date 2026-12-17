@@ -65,3 +65,7 @@
 
 /* Keep the State and Feature headings in sentence case regardless of app-level table styles. */
 .ds-board .ds-table thead th:nth-child(-n+2){text-transform:none!important;font-variant:normal;letter-spacing:normal}
+
+/* Historical snapshot selector uses the same sprint as the two review panels below. */
+.ds-toolbar .ds-sprint-select{display:inline-flex;align-items:center;gap:6px;font:700 12px Arial,Helvetica,sans-serif;color:inherit;white-space:nowrap}
+.ds-toolbar .ds-sprint-select select{padding:7px 9px;border:1px solid #aebcc9;border-radius:6px;background:#fff;color:#24354a;font:600 12px Arial,Helvetica,sans-serif}

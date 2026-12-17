@@ -47,14 +47,8 @@ function manualRead(){
  try{const saved=JSON.parse(localStorage.getItem(SPRINT_REVIEW_MANUAL_KEY)||'{}');return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{}}catch{return {}}
 }
 const blankNumber=v=>v===''||v===undefined||v===null?'—':String(v);
-// Same weighted average used by the Sprint Planning Fist of Five table.
-function fistOfFiveAverage(sprintPlanningMeta,sprint){
- const counts=sprintPlanningMeta?.[sprint]?.fistOfFive||{};
- const responses=[1,2,3,4,5].reduce((sum,rating)=>sum+Number(counts[rating]||0),0);
- return responses?[1,2,3,4,5].reduce((sum,rating)=>sum+rating*Number(counts[rating]||0),0)/responses:null;
-}
-function renderSvg({sprint,metrics,manual,fistScore}){
- const W=312,left=214,right=W-left,start=52,step=27;
+function renderSvg({sprint,metrics,manual}){
+ const W=300,left=214,right=W-left,start=0,step=27;
  const rows=[
   {label:'Total In-flight Features',value:metrics.inFlight},
   {label:'Goals',value:metrics.goals,bg:'#fff200',bold:true},
@@ -66,28 +60,16 @@ function renderSvg({sprint,metrics,manual,fistScore}){
   {label:'Amber',value:blankNumber(manual.amber),bg:'#ffedac',labelColor:'#956800'},
   {label:'Green',value:blankNumber(manual.green),bg:'#c8ecd1',labelColor:'#177343'},
  ];
- let content=`<rect width="${W}" height="500" fill="#ffffff"/><text x="7" y="22" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#263d50">Current sprint commitments</text><text x="${W-7}" y="37" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="10" fill="#6a737d">${safe(sprint)}</text>`;
+ const h=rows.length*step;
+ let content=`<rect width="${W}" height="${h}" fill="#ffffff"/>`;
  rows.forEach((row,i)=>{
   const y=start+i*step;
-  content+=`<rect x="7" y="${y}" width="${left}" height="${step}" fill="${row.bg||'#fff'}" stroke="#343434" stroke-width=".85"/><rect x="${7+left}" y="${y}" width="${right-14}" height="${step}" fill="#fff" stroke="#343434" stroke-width=".85"/>`;
-  content+=`<text x="13" y="${y+18}" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="${row.bold?700:400}" fill="${row.labelColor||'#333333'}">${safe(row.label)}</text>`;
-  content+=`<text x="${left+(right-14)/2+7}" y="${y+18}" font-family="Arial,Helvetica,sans-serif" font-size="13" text-anchor="middle" font-weight="${row.bold?700:400}" fill="#20252a">${safe(row.value)}</text>`;
+  content+=`<rect x="0" y="${y}" width="${left}" height="${step}" fill="${row.bg||'#fff'}" stroke="#202020" stroke-width="1.4"/><rect x="${left}" y="${y}" width="${right}" height="${step}" fill="#fff" stroke="#202020" stroke-width="1.4"/>`;
+  content+=`<text x="7" y="${y+18}" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="${row.bold?700:400}" fill="${row.labelColor||'#333333'}">${safe(row.label)}</text>`;
+  content+=`<text x="${left+right/2}" y="${y+18}" font-family="Arial,Helvetica,sans-serif" font-size="13" text-anchor="middle" font-weight="${row.bold?700:400}" fill="#20252a">${safe(row.value)}</text>`;
  });
- const legendStart=start+rows.length*step+17;
- content+=`<text x="8" y="${legendStart}" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#3f5567">RAG reference</text>`;
- const legend=[
-  ['Red','#f8cbd3','Delayed ≥1 sprint / over 25% estimate'],
-  ['Amber','#ffedac','Delayed >2 days or 10–25% over estimate'],
-  ['Green','#c8ecd1','On plan / no more than 2 days delayed']
- ];
- legend.forEach(([label,color,description],i)=>{
-  const y=legendStart+9+i*24;
-  content+=`<rect x="7" y="${y}" width="57" height="24" fill="${color}" stroke="#b6bec8" stroke-width=".7"/><rect x="64" y="${y}" width="${W-71}" height="24" fill="#fff" stroke="#b6bec8" stroke-width=".7"/><text x="12" y="${y+15}" font-family="Arial,Helvetica,sans-serif" font-size="10" fill="#394550">${label}</text><text x="70" y="${y+15}" font-family="Arial,Helvetica,sans-serif" font-size="8.5" fill="#394550">${safe(description)}</text>`;
- });
- const h=legendStart+9+legend.length*24+32;
- const f05=fistScore==null?'—':fistScore.toFixed(1);
- content+=`<text x="176" y="${h-10}" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#008c5a">F05:</text><text x="258" y="${h-10}" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#008c5a">${safe(f05)}</text>`;
- return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="Sprint Review Summary for ${safe(sprint)}">${content.replace('height="500"','height="'+h+'"')}</svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="Sprint Review metrics table for ${safe(sprint)}">${content}</svg>`;
+
 }
 export default function SprintReviewSummary({sprint,reviewRows=[],goalCount=0,sprintPlanningMeta={}}){
  const [manualBySprint,setManualBySprint]=useState(manualRead);
@@ -99,8 +81,7 @@ export default function SprintReviewSummary({sprint,reviewRows=[],goalCount=0,sp
  },[]);
  const manual=manualBySprint[sprint]||{};
  const metrics=useMemo(()=>calculateSprintReviewSummary(reviewRows,goalCount),[reviewRows,goalCount]);
- const fistScore=useMemo(()=>fistOfFiveAverage(sprintPlanningMeta,sprint),[sprintPlanningMeta,sprint]);
- const svg=useMemo(()=>renderSvg({sprint,metrics,manual,fistScore}),[sprint,metrics,manual,fistScore]);
+ const svg=useMemo(()=>renderSvg({sprint,metrics,manual}),[sprint,metrics,manual]);
  const onChange=(key,value)=>{
   const v=value===''?'':Math.max(0,Math.floor(Number(value)||0));
   setManualBySprint(prev=>{

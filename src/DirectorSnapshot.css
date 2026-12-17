@@ -94,3 +94,51 @@
 .ds-board .ds-table tfoot th,.ds-board .ds-table tfoot td{font-size:15px}
 .ds-board .ds-outcomes{font-size:14px}
 .ds-board .ds-outcomes td{font-size:14px}
+
+
+/* Executive slide design system: coordinate typography and neutral treatment
+   with the other Sprint Review exports without changing outcome semantics. */
+.ds-board{
+ --ds-slide-ink:#263746;
+ --ds-slide-line:#b7c1cb;
+ --ds-slide-alt:#f2f4f6;
+ color:var(--ds-slide-ink);
+ font-family:Arial,Helvetica,sans-serif;
+}
+.ds-board .ds-table thead th{
+ color:var(--ds-slide-ink)!important;
+ border-bottom:1px solid var(--ds-slide-line);
+ font-family:Arial,Helvetica,sans-serif;
+ background:#f2f4f6!important;
+}
+.ds-board .ds-table tbody th,
+.ds-board .ds-table tbody td{
+ border-bottom:1px solid var(--ds-slide-line);
+ font-family:Arial,Helvetica,sans-serif;
+}
+.ds-board .ds-table tbody th:nth-child(2),
+.ds-board .ds-table tbody th:nth-child(2) button,
+.ds-board .ds-table tbody td.ds-state{
+ color:var(--ds-slide-ink)!important;
+}
+.ds-board .ds-table tbody td.ds-cell:not(.ds-missed):not(.ds-stretch):not(.ds-completed){
+ color:var(--ds-slide-ink)!important;
+}
+.ds-board .ds-table tbody tr.ds-alt>th,
+.ds-board .ds-table tbody tr.ds-alt>td:not(.ds-cell){
+ background:var(--ds-slide-alt)!important;
+}
+.ds-board .ds-summary h3,
+.ds-board .ds-outcomes td,
+.ds-board .ds-total,
+.ds-board .ds-table tfoot th,
+.ds-board .ds-table tfoot td{
+ color:var(--ds-slide-ink)!important;
+ font-family:Arial,Helvetica,sans-serif;
+}
+.ds-board .ds-total,
+.ds-board .ds-outcomes td{
+ border-color:var(--ds-slide-line);
+}
+.ds-board .ds-cell.ds-pending{background:#ffe35b!important}
+.ds-board .ds-cell.ds-achieved{background:#8dea88!important}

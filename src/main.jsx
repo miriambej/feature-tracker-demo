@@ -7502,6 +7502,8 @@ function SprintReview({
       : sprintOptions[sprintOptions.length-1] || "";
   }, [sprintOptions.join("|")]);
   const [sprint, setSprint] = useState("");
+  // Reporting results are separate from the sprint whose commitments are shown.
+  const [resultsSprint, setResultsSprint] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
 
   useEffect(() => {
@@ -7513,6 +7515,21 @@ function SprintReview({
       setSprint(currentSprint);
     }
   }, [sprint, currentSprint, sprintOptions.join("|")]);
+
+  const reviewQuarter=sprint.match(/^\d{2}Q[1-4]/)?.[0]||"26Q2";
+  useEffect(() => {
+    if (!sprint) return;
+    const quarterSprints=sprintOptions.filter(s=>s.startsWith(reviewQuarter));
+    if (resultsSprint && quarterSprints.includes(resultsSprint)) return;
+    // Default to the most recent sprint with assessed committed goals.
+    const assessed=[...quarterSprints].reverse().find(sp=>allocations.some(a=>
+      normaliseSprintName(a.sprint)===sp &&
+      a.isStageComplete &&
+      (a.achievementStatus==="achieved"||a.achievementStatus==="not_achieved")
+    ));
+    const currentIndex=quarterSprints.indexOf(sprint);
+    setResultsSprint(assessed||(currentIndex>0?quarterSprints[currentIndex-1]:quarterSprints[0]||sprint));
+  }, [reviewQuarter,sprint,sprintOptions.join("|"),resultsSprint,allocations]);
 
   const reviewRows = useMemo(() => {
     if (!sprint) return [];
@@ -7862,7 +7879,7 @@ function SprintReview({
         </div>
       </div>
       <SprintReviewSummary sprint={sprint} reviewRows={reviewRows} goalCount={goalCount} sprintPlanningMeta={sprintPlanningMeta}/>
-      <DirectorSnapshot allocations={allocations} features={[...features, ...prodSupportStories.map(prodSupportStoryFeature)]} quarter={(sprint.match(/^\d{2}Q[1-4]/)?.[0]) || "26Q2"} selectedSprint={sprint} onSprintChange={setSprint} sprintPlanningMeta={sprintPlanningMeta} completedFeatureClosures={completedFeatureClosures} reportFeatures={reportFeatures} getFinalStage={getFinalStage} />
+      <DirectorSnapshot allocations={allocations} features={[...features, ...prodSupportStories.map(prodSupportStoryFeature)]} quarter={reviewQuarter} selectedSprint={resultsSprint} onSprintChange={setResultsSprint} sprintPlanningMeta={sprintPlanningMeta} completedFeatureClosures={completedFeatureClosures} reportFeatures={reportFeatures} getFinalStage={getFinalStage} />
     </div>
   );}
 

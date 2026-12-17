@@ -1,4 +1,4 @@
-# Production refresh: show post-completion green sprint cells for delivered features and workspaces.
+# Production refresh: align Delivery Plan achieved and completed greens with Director Snapshot palette.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

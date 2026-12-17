@@ -5844,7 +5844,7 @@ function DeliveryPlan({
                   )}
                 </button>
               ))
-            ) : (
+            ) : finishedEarlier ? null : (
               <span className="allocation-empty">-</span>
             )}
           </td>

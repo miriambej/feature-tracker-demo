@@ -677,3 +677,27 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
   background:#2f5da8!important;
   color:#fff!important;
 }
+
+
+/* Delivery Plan: quiet post-completion fill, similar to the Director Snapshot.
+   Only empty cells strictly after an achieved final stage receive this state. */
+.allocation-matrix td.allocation-post-completion,
+.app.light .allocation-matrix td.allocation-post-completion,
+.app .allocation-matrix td.allocation-post-completion{
+ background:#dcefe2!important;
+ box-shadow:inset 3px 0 #82b597;
+ border-color:#c5dfcf!important;
+}
+.allocation-matrix .allocation-workspace-group-row td.allocation-post-completion,
+.app.light .allocation-matrix .allocation-workspace-group-row td.allocation-post-completion{
+ background:#dcefe2!important;
+}
+.allocation-matrix .allocation-workspace-group-row td.allocation-workspace-sprint{
+ border-top:1px solid rgba(79,140,255,.22);
+ border-bottom:1px solid rgba(79,140,255,.18);
+ background:rgba(79,140,255,.08);
+}
+.app.light .allocation-matrix .allocation-workspace-group-row td.allocation-workspace-sprint{
+ background:#eef2ff;
+ border-color:#d9def8;
+}

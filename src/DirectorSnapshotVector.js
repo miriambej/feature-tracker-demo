@@ -27,7 +27,10 @@ export function snapshotVectorSvg(root) {
    const leftInset=parseFloat(style.paddingLeft)||0, rightInset=parseFloat(style.paddingRight)||0;
    const x = align==='center' ? b.x+b.w/2 : align==='right' ? b.x+b.w-rightInset : b.x+leftInset;
    const y = baseline==='top' ? b.y+font : b.y+(b.h+font*.75)/2;
-   const color = visibleColor(style.color) || '#222';
+   // Stage outcomes retain their white foreground on red/dark-green cells.
+   // All neutral headings, feature names and stage labels share charcoal.
+   const isInverse = node.classList?.contains('ds-missed') || node.classList?.contains('ds-stretch');
+   const color = isInverse ? (visibleColor(style.color)||'#ffffff') : '#263746';
    const anchor = align==='center'?'middle':align==='right'?'end':'start';
    let attr='';
    if(clip){const id='dsclip'+defs.length;defs.push(`<clipPath id="${id}"><rect x="${b.x+1}" y="${b.y}" width="${Math.max(0,b.w-2)}" height="${b.h}"/></clipPath>`);attr=` clip-path="url(#${id})"`;}
@@ -39,7 +42,7 @@ export function snapshotVectorSvg(root) {
    const b=rel(cell),style=window.getComputedStyle(cell),background=visibleColor(style.backgroundColor);
    if(background)rectangle(b,background);
    if(cell.classList.contains('ds-completed-start')) output.push(`<rect x="${b.x}" y="${b.y}" width="3" height="${b.h}" fill="#56826c"/>`);
-   output.push(`<line x1="${b.x}" y1="${number(b.y+b.h)}" x2="${number(b.x+b.w)}" y2="${number(b.y+b.h)}" stroke="#e1e4e8" stroke-width=".5"/>`);
+   output.push(`<line x1="${b.x}" y1="${number(b.y+b.h)}" x2="${number(b.x+b.w)}" y2="${number(b.y+b.h)}" stroke="#b7c1cb" stroke-width=".8"/>`);
    const btn=cell.querySelector('button');
    const content=btn?btn.textContent.replace(/^[▸▾]\s*/,''):cell.textContent;
    label(cell,content,{align:cell.matches('.ds-table tfoot th')?'right':cell.matches('.ds-table thead th:nth-child(n+3),.ds-table tfoot td')?'center':'left',weight:cell.tagName==='TH'&&cell.closest('thead')?700:style.fontWeight,clip:true});
@@ -51,10 +54,10 @@ export function snapshotVectorSvg(root) {
  if(summary){
    summary.querySelectorAll('h3').forEach(el=>label(el,el.textContent,{weight:700,clip:true}));
    const total=summary.querySelector('.ds-total');
-   if(total){rectangle(rel(total),'#ffffff','#b6bcc4',1);label(total,total.textContent,{align:'center',weight:700});}
+   if(total){rectangle(rel(total),'#ffffff','#b7c1cb',1);label(total,total.textContent,{align:'center',weight:700});}
    summary.querySelectorAll('.ds-outcomes td').forEach(el=>{
       const b=rel(el),sty=window.getComputedStyle(el);
-      rectangle(b,visibleColor(sty.backgroundColor)||'#ffffff','#b8bec6',.7);
+      rectangle(b,visibleColor(sty.backgroundColor)||'#ffffff','#b7c1cb',.8);
       label(el,el.textContent,{align:el.cellIndex===1?'center':'left',weight:el.cellIndex===1?700:400,clip:true});
    });
  }

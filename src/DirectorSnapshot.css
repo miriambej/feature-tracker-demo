@@ -69,3 +69,28 @@
 /* Historical snapshot selector uses the same sprint as the two review panels below. */
 .ds-toolbar .ds-sprint-select{display:inline-flex;align-items:center;gap:6px;font:700 12px Arial,Helvetica,sans-serif;color:inherit;white-space:nowrap}
 .ds-toolbar .ds-sprint-select select{padding:7px 9px;border:1px solid #aebcc9;border-radius:6px;background:#fff;color:#24354a;font:600 12px Arial,Helvetica,sans-serif}
+
+
+/* PowerPoint readability: increase the actual feature and stage text (not just State).
+   SVG export reads computed fonts from these same cells, keeping both versions aligned. */
+.ds-board .ds-table thead th{font-size:14.5px;line-height:1.15}
+.ds-board .ds-table tbody tr{height:29px}
+.ds-board .ds-table tbody th:nth-child(2),
+.ds-board .ds-table tbody th:nth-child(2) button,
+.ds-board .ds-table tbody tr.ds-child th:nth-child(2){
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:16px!important;
+  line-height:1.22;
+}
+.ds-board .ds-table tbody td.ds-cell{
+  min-width:111px;
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:16px!important;
+  line-height:1.2;
+  padding:5px 8px;
+  letter-spacing:0;
+}
+.ds-board .ds-table tbody td.ds-state{font-size:12.5px}
+.ds-board .ds-table tfoot th,.ds-board .ds-table tfoot td{font-size:15px}
+.ds-board .ds-outcomes{font-size:14px}
+.ds-board .ds-outcomes td{font-size:14px}

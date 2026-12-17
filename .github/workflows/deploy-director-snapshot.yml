@@ -1,4 +1,4 @@
-# Production refresh: clean metrics-only Sprint Review SVG with strong borders.
+# Production refresh: larger readable fonts in metrics and Director Snapshot SVG exports.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

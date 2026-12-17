@@ -5,7 +5,7 @@
 .srs-actions{display:flex;gap:7px;flex-wrap:wrap}
 .srs-actions button{border:1px solid #c4ceda;background:#fff;color:#274967;padding:6px 9px;font-size:11px;font-weight:600;line-height:1.1;border-radius:5px;cursor:pointer}
 .srs-actions button:last-child{background:#1e5a9c;color:#fff;border-color:#1e5a9c}
-.srs-graphic{width:312px;max-width:100%;background:#fff}
+.srs-graphic{width:300px;max-width:100%;background:#fff}
 .srs-graphic svg{width:100%;height:auto;display:block}
 .srs-inputs{background:#f7f9fc;border:1px solid #d6dce5;border-radius:7px;margin-top:10px;padding:10px}
 .srs-inputs p{font-size:11px;margin:0 0 8px;color:#425466}

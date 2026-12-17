@@ -29,11 +29,11 @@
  column-gap:18px;
  row-gap:14px;
 }
-.sprint-review-dashboard>.sprint-review-capture{grid-column:1;grid-row:1}
-.sprint-review-dashboard>.srs-wrap{grid-column:2;grid-row:1}
+.sprint-review-dashboard>.sprint-review-capture{grid-column:1;grid-row:2}
+.sprint-review-dashboard>.srs-wrap{grid-column:2;grid-row:2}
 .sprint-review-dashboard>.ds-wrap{
  grid-column:1 / -1;
- grid-row:2;
+ grid-row:1;
  width:100%!important;
  max-width:none!important;
  min-width:0;

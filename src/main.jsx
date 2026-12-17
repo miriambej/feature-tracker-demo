@@ -5735,7 +5735,7 @@ function DeliveryPlan({
     row,
     { nested = false, showWorkspace = true } = {},
   ) => (
-    <tr key={row.key} className={nested ? "allocation-nested-feature-row" : ""}>
+    <tr key={row.key} className={`${nested ? "allocation-nested-feature-row" : ""}${completionSprintForRow(row) ? " allocation-fully-complete" : ""}`}>
       <td className="allocation-feature-cell">
         <div className={nested ? "allocation-nested-feature-name" : ""}>
           {featureForAllocationMatrixRow(row) ? (
@@ -5978,7 +5978,7 @@ function DeliveryPlan({
             {allocationMatrixView === "workspace"
               ? workspaceMatrixRows.map((group) => (
                   <React.Fragment key={group.key}>
-                    <tr className="allocation-workspace-group-row">
+                    <tr className={`allocation-workspace-group-row${workspaceCompletionSprint(group) ? " allocation-fully-complete" : ""}`}>
                       <td>
                         <div className="allocation-workspace-group-heading">
                           <div>

@@ -621,3 +621,59 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
   flex-wrap:wrap;
   gap:5px;
 }
+
+
+/* Executive slide export design system — aligns Current Features with the
+   Director Snapshot and sprint metrics. Scoped to Sprint Review only. */
+.sprint-review-dashboard{
+  --sr-slide-ink:#263746;
+  --sr-slide-line:#b7c1cb;
+  --sr-slide-alt:#f2f4f6;
+  --sr-slide-yellow:#ffe35b;
+}
+.sprint-review-dashboard .sprint-review-compact-table{
+  font-family:Arial,Helvetica,sans-serif!important;
+  color:var(--sr-slide-ink)!important;
+  border-collapse:collapse;
+  line-height:1.22;
+}
+.sprint-review-dashboard .sprint-review-compact-table th,
+.sprint-review-dashboard .sprint-review-compact-table td{
+  border:1px solid var(--sr-slide-line)!important;
+  color:var(--sr-slide-ink)!important;
+  padding:4px 6px;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:11px!important;
+  line-height:1.22;
+}
+.sprint-review-dashboard .sprint-review-compact-table thead th{
+  background:#f2f4f6!important;
+  font-size:11px!important;
+  font-weight:700;
+  color:var(--sr-slide-ink)!important;
+}
+.sprint-review-dashboard .sprint-review-compact-table tbody tr:nth-child(even) td:not(.sprint-review-stage-goal){
+  background:var(--sr-slide-alt);
+}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name strong{
+  color:var(--sr-slide-ink)!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:11px!important;
+  font-weight:700;
+  line-height:1.25;
+}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-person-cell>span{
+  color:var(--sr-slide-ink)!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:11px!important;
+}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-stage-goal,
+.app.light .sprint-review-dashboard .sprint-review-compact-table .sprint-review-stage-goal{
+  background:var(--sr-slide-yellow)!important;
+  color:var(--sr-slide-ink)!important;
+  font-weight:600;
+}
+.sprint-review-dashboard .sprint-review-goal-number{
+  background:#2f5da8!important;
+  color:#fff!important;
+}

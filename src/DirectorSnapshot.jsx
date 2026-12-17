@@ -91,10 +91,14 @@ function completedFeatureNames({features,allocations,quarter,getFinalStage}) {
  });
  return found.filter((row,i)=>found.findIndex(r=>lower(r.name)===lower(row.name)&&r.sprint===row.sprint)===i);
 }
-function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanningMeta={},completedFeatureClosures={},reportFeatures=[],getFinalStage}) {
- const sprints=Array.from({length:6},(_,i)=>quarter+'S'+(i+1));
+function buildSnapshot({allocations=[],features=[],quarter='26Q2',selectedSprint='',sprintPlanningMeta={},completedFeatureClosures={},reportFeatures=[],getFinalStage}) {
+ const allSprints=Array.from({length:6},(_,i)=>quarter+'S'+(i+1));
+ const viewingSprint=allSprints.includes(selectedSprint)?selectedSprint:allSprints[allSprints.length-1];
+ const sprints=allSprints.filter(s=>s<=viewingSprint);
+ // Only use information from the chosen sprint or earlier.
+ const visibleAllocations=allocations.filter(a=>sprints.includes(sprintOf(a.sprint)));
  const featureById=new Map(features.map(f=>[f.id,f]));
- const grouped=Object.fromEntries(sprints.map(s=>[s,groupedGoalsForSprint(allocations,s,featureById,sprintPlanningMeta[s])]));
+ const grouped=Object.fromEntries(sprints.map(s=>[s,groupedGoalsForSprint(visibleAllocations,s,featureById,sprintPlanningMeta[s])]));
  const latestSprint=[...sprints].reverse().find(s=>grouped[s].some(g=>g.status==='achieved'||g.status==='not_achieved'))||sprints[0];
  const stats=Object.fromEntries(sprints.map(s=>{
   const goals=grouped[s].filter(g=>g.classification==='goal');
@@ -104,10 +108,10 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
   const hasRecordedGoalOutcome=achieved>0||missed>0;
   return [s,{goals:goals.length,achieved,missed,stretch:grouped[s].filter(g=>g.classification==='stretch'&&g.status==='achieved').length,predictability:goals.length&&hasRecordedGoalOutcome?Math.round(100*achieved/goals.length):null}];
  }));
- const completed=completedFeatureNames({features:reportFeatures.length?reportFeatures:features,allocations,quarter,getFinalStage});
+ const completed=completedFeatureNames({features:reportFeatures.length?reportFeatures:features,allocations:visibleAllocations,quarter,getFinalStage}).filter(r=>sprints.includes(r.sprint));
  const completedNames=new Set(completed.map(r=>lower(r.name)));
  const map=new Map();
- allocations.forEach(a=>{
+ visibleAllocations.forEach(a=>{
   const sprint=sprintOf(a.sprint);
   if(!sprints.includes(sprint))return;
   const linked=featureById.get(a.featureId);
@@ -121,20 +125,25 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
  });
  // Activity uses the latest sprint with any allocations (including in-progress work),
  // not the latest sprint with recorded outcomes.
- const activitySprint=[...sprints].reverse().find(sp=>allocations.some(a=>sprintOf(a.sprint)===sp))||latestSprint;
- const latestDone=activitySprint;
+ const activitySprint=viewingSprint;
+ const latestDone=viewingSprint;
  const rows=[...map.values()].map(g=>{
   const related=features.filter(f=>lower(f.workspace||f.feature_name)===lower(g.name));
   const closureKey='group:'+lower(g.name);
   const hasClosure=!!completedFeatureClosures[closureKey];
-  const isClosed=completedNames.has(lower(g.name))||(related.length>0&&related.every(f=>isClosedStatus(f.status)))||hasClosure;
+  const recordedCompletion=completed.find(r=>lower(r.name)===lower(g.name));
+  const inferredClosure=!!recordedCompletion&&recordedCompletion.sprint<=viewingSprint;
+  // Current DevOps status is not time-stamped; it must not mark an earlier sprint Closed.
+  const latestAvailable=allSprints.findLast(sp=>allocations.some(a=>sprintOf(a.sprint)===sp))||viewingSprint;
+  const useCurrentStatus=viewingSprint===latestAvailable;
+  const isClosed=inferredClosure||(useCurrentStatus&&((related.length>0&&related.every(f=>isClosedStatus(f.status)))||hasClosure));
   const currentRows=g.bySprint.get(latestDone)||[];
   const latestGoalRows=grouped[latestDone].filter(x=>lower(x.workspace)===lower(g.name));
   const onHold=!isClosed&&!currentRows.length;
   // A completed feature remains completed in subsequent sprint columns. Use the
   // last sprint containing work as the earliest reliable end-of-delivery boundary.
   // A recorded completion sprint can move this boundary later, never earlier.
-  const completedRecord=completed.find(r=>lower(r.name)===lower(g.name));
+  const completedRecord=recordedCompletion;
   const lastWorkSprint=[...g.bySprint.keys()].filter(s=>sprints.includes(s)).sort().at(-1);
   const completionSprint=isClosed?[lastWorkSprint,completedRecord?.sprint].filter(s=>sprints.includes(s)).sort().at(-1):null;
   const cells=sprints.map(s=>{
@@ -177,14 +186,14 @@ function buildSnapshot({allocations=[],features=[],quarter='26Q2',sprintPlanning
   return rank(a)-rank(b)||a.name.localeCompare(b.name);
  });
  // Closure records are the canonical manual signal; completed counts should never include active/on-hold groups.
- const completedCount=completed.length;
- return {sprints,rows,stats,latestSprint,activitySprint,latestStats:stats[latestSprint],completedCount};
+ const completedCount=rows.filter(r=>r.isClosed).length;
+ return {sprints,rows,stats,latestSprint,activitySprint,latestStats:stats[viewingSprint],completedCount,viewingSprint};
 }
 function copyFallbackText(text) {
  const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Clipboard unavailable');
 }
-export default function DirectorSnapshot({allocations=[],features=[],reportFeatures=[],getFinalStage,quarter='26Q2',sprintPlanningMeta={},completedFeatureClosures={}}){
- const result=useMemo(()=>buildSnapshot({allocations,features,reportFeatures,getFinalStage,quarter,sprintPlanningMeta,completedFeatureClosures}),[allocations,features,reportFeatures,getFinalStage,quarter,sprintPlanningMeta,completedFeatureClosures]);
+export default function DirectorSnapshot({allocations=[],features=[],reportFeatures=[],getFinalStage,quarter='26Q2',selectedSprint='',onSprintChange,sprintPlanningMeta={},completedFeatureClosures={}}){
+ const result=useMemo(()=>buildSnapshot({allocations,features,reportFeatures,getFinalStage,quarter,selectedSprint,sprintPlanningMeta,completedFeatureClosures}),[allocations,features,reportFeatures,getFinalStage,quarter,selectedSprint,sprintPlanningMeta,completedFeatureClosures]);
  const [expanded,setExpanded]=useState({});
  const [notice,setNotice]=useState('');
  const capture=useRef(null);
@@ -209,7 +218,7 @@ export default function DirectorSnapshot({allocations=[],features=[],reportFeatu
        <td></td><th scope="row">{f.name}</th>
        {result.sprints.map(s=>{
         const a=f.bySprint.get(s)||[];
-        const featureGroups=groupedGoalsForSprint(allocations,s,new Map(features.map(x=>[x.id,x])),sprintPlanningMeta[s])
+        const featureGroups=groupedGoalsForSprint(allocations.filter(a=>sprintOf(a.sprint)<=result.viewingSprint),s,new Map(features.map(x=>[x.id,x])),sprintPlanningMeta[s])
          .filter(g=>lower(g.name)===lower(f.name)&&lower(g.workspace)===lower(r.name));
         const goalGroups=featureGroups.filter(g=>g.classification==='goal');
         const missed=goalGroups.filter(g=>g.status==='not_achieved');
@@ -229,7 +238,7 @@ export default function DirectorSnapshot({allocations=[],features=[],reportFeatu
   <aside className="ds-summary">
    <h3>Features Completed in {quarter}</h3>
    <div className="ds-total">{result.completedCount}</div>
-   <h3>Previous sprint outcomes</h3>
+   <h3>Outcomes in {result.viewingSprint}</h3>
    <table className="ds-outcomes"><tbody>
      <tr><td>Goal committed and achieved</td><td className="ds-achieved">{result.latestStats.achieved}</td></tr>
      <tr><td>Stretch goal</td><td className="ds-stretch">{result.latestStats.stretch}</td></tr>
@@ -251,18 +260,20 @@ export default function DirectorSnapshot({allocations=[],features=[],reportFeatu
  }
  function downloadVector(){
   try{
-   downloadSnapshotSvg(capture.current,quarter);
+   downloadSnapshotSvg(capture.current,result.viewingSprint);
    setNotice('Vector SVG downloaded — insert as a picture in PowerPoint for sharp text at any zoom.');
   }catch(error){setNotice('Could not export vector image: '+error.message);}
  }
  async function downloadPNG(){
   try{
    const canvas=await html2canvas(capture.current,{backgroundColor:'#fff',scale:4,logging:false,useCORS:true,scrollX:0,scrollY:-window.scrollY});
-   const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='director-snapshot-'+quarter+'-high-res.png';a.click();setNotice('High-resolution PNG downloaded.');
+   const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='director-snapshot-'+result.viewingSprint+'-high-res.png';a.click();setNotice('High-resolution PNG downloaded.');
   }catch{setNotice('Could not capture the snapshot.');}
  }
  return <section className="ds-wrap">
-  <div className="ds-toolbar"><div><h2>Director Snapshot</h2><span>Presentation-ready view · {quarter} · outcomes from {result.latestSprint}</span></div><div className="ds-buttons"><button type="button" onClick={copySnapshot}>Copy entire snapshot</button><button type="button" onClick={downloadPNG}>Download PNG</button><button type="button" onClick={downloadVector} title="Vector image: best clarity when inserted into PowerPoint">Download SVG (sharpest)</button></div></div>
+  <div className="ds-toolbar"><div><h2>Director Snapshot</h2><span>As at {result.viewingSprint} · only this sprint and earlier are included</span></div>
+  <div className="ds-buttons">
+   <label className="ds-sprint-select">Sprint <select aria-label="Director Snapshot sprint" value={result.viewingSprint} onChange={e=>onSprintChange?.(e.target.value)}>{Array.from({length:6},(_,i)=>quarter+'S'+(i+1)).map(sp=><option key={sp} value={sp}>{sp}</option>)}</select></label><button type="button" onClick={copySnapshot}>Copy entire snapshot</button><button type="button" onClick={downloadPNG}>Download PNG</button><button type="button" onClick={downloadVector} title="Vector image: best clarity when inserted into PowerPoint">Download SVG (sharpest)</button></div></div>
   {notice&&<p role="status" className="ds-notice">{notice}</p>}
   <div className="ds-viewport">{board}</div>
  </section>;

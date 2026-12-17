@@ -1,4 +1,4 @@
-# Production refresh: larger readable fonts in metrics and Director Snapshot SVG exports.
+# Production refresh: historical as-of-sprint Director Snapshot above commitments and performance summary.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

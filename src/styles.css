@@ -749,3 +749,37 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
   color:#274d3e!important;
   text-decoration:underline;
 }
+
+
+/* Executive Dashboard: evidence and definitions behind the six summary KPIs.
+   Accessible through mouse hover or keyboard focus, with a scrollable item list. */
+.executive-kpi-grid{overflow:visible;position:relative;isolation:isolate}
+.executive-kpi-grid .executive-kpi-card{position:relative;cursor:help;outline-offset:3px}
+.executive-kpi-grid .executive-kpi-card:hover,
+.executive-kpi-grid .executive-kpi-card:focus-visible,
+.executive-kpi-grid .executive-kpi-card:focus-within{z-index:30}
+.executive-kpi-info{font-size:12px;opacity:.8;float:right}
+.executive-kpi-popover{
+  display:none;position:absolute;z-index:45;top:calc(100% + 8px);left:0;
+  width:min(410px,calc(100vw - 32px));max-width:none;padding:14px;
+  color:#eef2f8;background:#182336;border:1px solid #53677f;
+  border-radius:12px;box-shadow:0 16px 38px rgba(0,0,0,.3);
+  font-size:12px;line-height:1.45;text-transform:none;
+  letter-spacing:normal;text-align:left;cursor:default;
+}
+.executive-kpi-grid .executive-kpi-card:nth-child(n+4) .executive-kpi-popover{left:auto;right:0}
+.executive-kpi-card:hover .executive-kpi-popover,
+.executive-kpi-card:focus-visible .executive-kpi-popover,
+.executive-kpi-card:focus-within .executive-kpi-popover{display:block}
+.executive-kpi-popover>strong{font-size:13px;color:inherit}
+.executive-kpi-popover p{margin:8px 0 10px;color:#c8d7e7;font-size:12px}
+.executive-kpi-items{max-height:280px;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid #43566c}
+.executive-kpi-item{padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.1);overflow-wrap:anywhere;color:#e8eef8}
+.app.light .executive-kpi-popover{background:#fff;color:#253349;border-color:#bdc9d5;box-shadow:0 14px 32px rgba(18,33,54,.23)}
+.app.light .executive-kpi-popover p{color:#40526a}
+.app.light .executive-kpi-item{color:#253349;border-bottom-color:#e4e9ef}
+.app.light .executive-kpi-items{border-top-color:#cdd7e2}
+@media(max-width:1000px){
+  .executive-kpi-grid .executive-kpi-card:nth-child(n+4) .executive-kpi-popover{left:0;right:auto}
+  .executive-kpi-grid .executive-kpi-card:nth-child(even) .executive-kpi-popover{left:auto;right:0}
+}

@@ -1876,16 +1876,12 @@ function ExecutiveDashboard({
     const rows = group.rows.sort((a, b) =>
       normaliseSprintName(a.sprint).localeCompare(normaliseSprintName(b.sprint)),
     );
-    const completedUat = rows
-      .filter(
-        (row) =>
-          row.stage === "UAT" &&
-          row.isStageComplete,
-      )
-      .at(-1);
+    // A scheduled UAT provides a forecast end even before the goal is achieved.
+    // The roadmap represents planned delivery; achievement remains separate.
+    const plannedUat = rows.filter((row) => stageLifecycle(row.stage) === "UAT").at(-1);
     const firstSprint = normaliseSprintName(rows[0]?.sprint);
     const latestSprint = normaliseSprintName(rows.at(-1)?.sprint);
-    const completionSprint = normaliseSprintName(completedUat?.sprint);
+    const completionSprint = normaliseSprintName(plannedUat?.sprint);
     const startValue = executiveSprintDateById.get(firstSprint)?.startDate || "";
     const plannedThroughValue =
       executiveSprintDateById.get(latestSprint)?.endDate || "";
@@ -1906,7 +1902,7 @@ function ExecutiveDashboard({
       completionSprint,
       endValue,
       endDate: parseDate(endValue),
-      isEndFinalised: !!completedUat,
+      isEndFinalised: !!plannedUat,
     };
   });
   const roadmapFeaturePlans = [...pipelineFeaturePlans, ...allocationOnlyPlans];
@@ -2022,14 +2018,13 @@ function ExecutiveDashboard({
       const visualEnd = continuing
         ? group.plannedThroughDate || group.endDate || start
         : group.endDate || group.plannedThroughDate || start;
-      const plannedToQuarterEnd =
-        continuing &&
-        group.plannedThroughDate &&
-        group.plannedThroughDate >= new Date(2026, 11, 24);
+      // Reaching the last day of S6 is not evidence of work beyond Q2.
+      // Only future-quarter allocations should justify a beyond-quarter label.
+      const beyondQ2 = continuing && group.features.some((item) =>
+        item.plannedThroughDate && item.plannedThroughDate > new Date(2026, 11, 24)
+      );
       const planningLabel = continuing
-        ? plannedToQuarterEnd
-          ? "Continues beyond Q2"
-          : "Planning in progress"
+        ? beyondQ2 ? "Continues beyond Q2" : "Planning in progress"
         : "Planned completion";
       const left = Math.max(0, Math.min(100, ((start - deliveryWindowStart) / deliveryWindowMs) * 100));
       const right = Math.max(left + 1, Math.min(100, ((visualEnd - deliveryWindowStart) / deliveryWindowMs) * 100));
@@ -3041,6 +3036,26 @@ function DeliveryPlan({
       text,
       owner: "Comment",
       sprintId: allocation?.sprint || "",
+      left: Math.min(window.innerWidth - 170, Math.max(170, rect.left + rect.width / 2)),
+      top: Math.max(12, rect.top - 10),
+    });
+  }
+  function showFeatureRowComments(event, row) {
+    const feature = featureForAllocationMatrixRow(row);
+    const notes = String(feature?.notes || "").trim();
+    const comments = row.allocations
+      .filter((a) => String(a.stageComment || "").trim())
+      .map((a) => `${normaliseSprintName(a.sprint)} · ${a.stage}: ${String(a.stageComment).trim()}`);
+    const entries = [...new Set([...(notes ? [`Feature notes: ${notes}`] : []), ...comments])];
+    if (!entries.length) {
+      setCapacityTooltip(null);
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    setCapacityTooltip({
+      text: entries.join("; "),
+      owner: "Feature comments",
+      sprintId: row.item,
       left: Math.min(window.innerWidth - 170, Math.max(170, rect.left + rect.width / 2)),
       top: Math.max(12, rect.top - 10),
     });
@@ -5745,7 +5760,11 @@ function DeliveryPlan({
               onClick={() =>
                 openPlanFeature(featureForAllocationMatrixRow(row))
               }
-              title="Open feature planning"
+              onMouseEnter={(event) => showFeatureRowComments(event, row)}
+              onMouseLeave={() => setCapacityTooltip(null)}
+              onFocus={(event) => showFeatureRowComments(event, row)}
+              onBlur={() => setCapacityTooltip(null)}
+              title="Open feature planning — hover to view saved comments"
             >
               {row.item}
             </button>

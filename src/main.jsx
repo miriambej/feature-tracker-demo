@@ -1696,10 +1696,18 @@ function ExecutiveDashboard({
   };
   const featureCompletionRows = filtered
     .map((feature) => {
-      const finalStage = finalStageByFeatureId?.[feature.id]
+      const featureAllocations = executiveAllocationsForFeature(feature);
+      const configuredFinalStage = finalStageByFeatureId?.[feature.id]
         ? normaliseFinalStage(finalStageByFeatureId[feature.id])
         : defaultFinalStageForFeature(feature);
-      const plannedCompletion = executiveAllocationsForFeature(feature)
+      // Executive-only safeguard: UAT work after BA Sign Off means this feature
+      // is still in delivery. Do not mistake an outdated final-stage setting
+      // for completion. This does not update the stored final stage or sprint KPIs.
+      const finalStage = configuredFinalStage !== "UAT" &&
+        featureAllocations.some((allocation) => stageLifecycle(allocation.stage) === "UAT")
+          ? "UAT"
+          : configuredFinalStage;
+      const plannedCompletion = featureAllocations
         .filter((allocation) => {
           const ids = allocationFeatureIds(allocation);
           const directlyLinked = ids.includes(feature.id);
@@ -1736,7 +1744,19 @@ function ExecutiveDashboard({
         ? plannedFinishValue
         : workspaceFinishValue;
       const finishDate = parseDate(finishValue);
-      const completed = isAtLeast(feature.status, "uat_done");
+      // Expected Completed is a commitment, not an achievement. A feature is
+      // complete here only when the configured (or UAT-corrected) final stage
+      // has an explicitly achieved allocation, or its saved status is Done.
+      const achievedFinalStage = featureAllocations.some((allocation) => {
+        const linkedIds = allocationFeatureIds(allocation);
+        const matchesFeature = linkedIds.includes(feature.id) ||
+          (!linkedIds.length && executiveAllocationsForFeature(feature).includes(allocation));
+        return matchesFeature &&
+          allocation.achievementStatus === "achieved" &&
+          stagePlanIndex(allocation.stage) >= finalStageIndex(finalStage);
+      });
+      const completed = isAtLeast(feature.status, "uat_done") || achievedFinalStage;
+      const displayStatus = completed ? "Completed" : (STATUS_LABEL[feature.status] || "Initial");
       const tone = completed
         ? "completed"
         : plannedCompletion && !finishDate
@@ -1765,6 +1785,7 @@ function ExecutiveDashboard({
         finishDate,
         finishSprint,
         targetSource: plannedCompletion ? "feature-plan" : "workspace",
+        displayStatus,
         tone,
         label,
       };
@@ -2483,7 +2504,7 @@ function ExecutiveDashboard({
                   </td>
                   <td><b>{row.feature.feature_name}</b></td>
                   <td>{row.feature.workspace}</td>
-                  <td>{STATUS_LABEL[row.feature.status] || "Initial"}</td>
+                  <td>{row.displayStatus}</td>
                   <td>{row.feature.owner || "Not assigned"}</td>
                   <td><StatusPill tone={row.tone} label={row.label} /></td>
                 </tr>

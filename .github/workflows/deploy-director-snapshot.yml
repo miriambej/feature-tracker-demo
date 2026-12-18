@@ -1,4 +1,4 @@
-# Production refresh: explain six executive KPI counts on hover with source breakdowns.
+# Production refresh: workspace and feature hover reveals only saved feature-level notes.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

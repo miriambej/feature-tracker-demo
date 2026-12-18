@@ -3123,12 +3123,29 @@ function DeliveryPlan({
     });
   }
   function showFeatureRowComments(event, row) {
+    // Feature-level notes are maintained in Edit Feature, not in sprint tasks.
     const feature = featureForAllocationMatrixRow(row);
     const notes = String(feature?.notes || "").trim();
-    const comments = row.allocations
-      .filter((a) => String(a.stageComment || "").trim())
-      .map((a) => `${normaliseSprintName(a.sprint)} · ${a.stage}: ${String(a.stageComment).trim()}`);
-    const entries = [...new Set([...(notes ? [`Feature notes: ${notes}`] : []), ...comments])];
+    if (!notes) {
+      setCapacityTooltip(null);
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    setCapacityTooltip({
+      text: notes,
+      owner: "Feature notes",
+      sprintId: row.item,
+      left: Math.min(window.innerWidth - 170, Math.max(170, rect.left + rect.width / 2)),
+      top: Math.max(12, rect.top - 10),
+    });
+  }
+  function showWorkspaceFeatureNotes(event, group) {
+    // Workspace view aggregates saved feature notes. Never include task
+    // stageComment fields: those belong to individual allocations.
+    const entries = group.features.map((row) => {
+      const notes = String(featureForAllocationMatrixRow(row)?.notes || "").trim();
+      return notes ? `${row.item}: ${notes}` : "";
+    }).filter(Boolean);
     if (!entries.length) {
       setCapacityTooltip(null);
       return;
@@ -3136,8 +3153,8 @@ function DeliveryPlan({
     const rect = event.currentTarget.getBoundingClientRect();
     setCapacityTooltip({
       text: entries.join("; "),
-      owner: "Feature comments",
-      sprintId: row.item,
+      owner: "Workspace feature notes",
+      sprintId: group.workspace,
       left: Math.min(window.innerWidth - 170, Math.max(170, rect.left + rect.width / 2)),
       top: Math.max(12, rect.top - 10),
     });
@@ -5853,7 +5870,7 @@ function DeliveryPlan({
               onMouseLeave={() => setCapacityTooltip(null)}
               onFocus={(event) => showFeatureRowComments(event, row)}
               onBlur={() => setCapacityTooltip(null)}
-              title="Open feature planning — hover to view saved comments"
+              title="Open feature planning — hover to view feature notes"
             >
               {row.item}
             </button>
@@ -6088,7 +6105,15 @@ function DeliveryPlan({
                   <React.Fragment key={group.key}>
                     <tr className={`allocation-workspace-group-row${workspaceCompletionSprint(group) ? " allocation-fully-complete" : ""}`}>
                       <td>
-                        <div className="allocation-workspace-group-heading">
+                        <div
+                          className="allocation-workspace-group-heading"
+                          onMouseEnter={(event) => showWorkspaceFeatureNotes(event, group)}
+                          onMouseLeave={() => setCapacityTooltip(null)}
+                          onFocus={(event) => showWorkspaceFeatureNotes(event, group)}
+                          onBlur={() => setCapacityTooltip(null)}
+                          tabIndex={0}
+                          aria-label={`Workspace ${group.workspace}. Hover or focus to read saved feature notes.`}
+                        >
                           <div>
                             <strong>{group.workspace}</strong>
                             <small>

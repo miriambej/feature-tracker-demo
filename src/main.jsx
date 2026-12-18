@@ -1795,7 +1795,10 @@ function ExecutiveDashboard({
       const completion = rows
         .filter(
           (row) =>
-            stagePlanIndex(row.stage) >= finalStageIndex(finalStage),
+            stagePlanIndex(row.stage) >= finalStageIndex(finalStage) &&
+            (allocationFeatureIds(row).includes(feature.id)
+              ? allocationFeatureComplete(row, feature.id)
+              : !!row.isStageComplete),
         )
         .at(-1);
       const fallbackFinish = parseDate(
@@ -1836,7 +1839,7 @@ function ExecutiveDashboard({
         completionSprint,
         endValue,
         endDate: parseDate(endValue),
-        isEndFinalised: !!(completion || fallbackFinish),
+        isEndFinalised: !!completion || feature.status === "uat_done",
       };
     })
     .filter(Boolean);
@@ -1876,9 +1879,11 @@ function ExecutiveDashboard({
     const rows = group.rows.sort((a, b) =>
       normaliseSprintName(a.sprint).localeCompare(normaliseSprintName(b.sprint)),
     );
-    // A scheduled UAT provides a forecast end even before the goal is achieved.
-    // The roadmap represents planned delivery; achievement remains separate.
-    const plannedUat = rows.filter((row) => stageLifecycle(row.stage) === "UAT").at(-1);
+    // Only an explicitly Expected Completed final-stage UAT closes a plan.
+    // A UAT allocation without that flag is ongoing work, including in S6.
+    const plannedUat = rows
+      .filter((row) => stageLifecycle(row.stage) === "UAT" && row.isStageComplete)
+      .at(-1);
     const firstSprint = normaliseSprintName(rows[0]?.sprint);
     const latestSprint = normaliseSprintName(rows.at(-1)?.sprint);
     const completionSprint = normaliseSprintName(plannedUat?.sprint);
@@ -2018,11 +2023,10 @@ function ExecutiveDashboard({
       const visualEnd = continuing
         ? group.plannedThroughDate || group.endDate || start
         : group.endDate || group.plannedThroughDate || start;
-      // Reaching the last day of S6 is not evidence of work beyond Q2.
-      // Only future-quarter allocations should justify a beyond-quarter label.
-      const beyondQ2 = continuing && group.features.some((item) =>
-        item.plannedThroughDate && item.plannedThroughDate > new Date(2026, 11, 24)
-      );
+      // S6 is the final Q2 sprint. Reaching S6 without an Expected
+      // Completed final stage means the outstanding work rolls into Q3.
+      const beyondQ2 = continuing && group.plannedThroughDate &&
+        group.plannedThroughDate >= new Date(2026, 11, 24);
       const planningLabel = continuing
         ? beyondQ2 ? "Continues beyond Q2" : "Planning in progress"
         : "Planned completion";

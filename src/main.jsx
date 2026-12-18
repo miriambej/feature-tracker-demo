@@ -17,8 +17,10 @@ function backfillLegacyGoalResults(rows) {
   return (rows || []).map((allocation) => {
     const sprint = normaliseSprintName(allocation.sprint);
     const legacySprint = /^26Q1S[1-6]$/.test(sprint);
-    const goal = !!allocation.isStageComplete ||
-      Object.values(allocation.childOutcomes || {}).some(Boolean);
+    const childOutcomes = Object.values(allocation.childOutcomes || {});
+    const goal = childOutcomes.length
+      ? childOutcomes.some(Boolean)
+      : !!allocation.isStageComplete;
     const unassessed = !allocation.achievementStatus ||
       allocation.achievementStatus === "pending";
     return legacySprint && goal && unassessed

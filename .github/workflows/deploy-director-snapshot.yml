@@ -1,4 +1,4 @@
-# Production refresh: one-time historical achieved backfill for Q1 S1–S6 committed goals.
+# Production refresh: explain six executive KPI counts on hover with source breakdowns.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

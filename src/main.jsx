@@ -1748,11 +1748,16 @@ function ExecutiveDashboard({
       // complete here only when the configured (or UAT-corrected) final stage
       // has an explicitly achieved allocation, or its saved status is Done.
       const achievedFinalStage = featureAllocations.some((allocation) => {
-        const linkedIds = allocationFeatureIds(allocation);
-        const matchesFeature = linkedIds.includes(feature.id) ||
-          (!linkedIds.length && executiveAllocationsForFeature(feature).includes(allocation));
-        return matchesFeature &&
-          allocation.achievementStatus === "achieved" &&
+        // executiveAllocationsForFeature has already matched the allocation
+        // by linked ID or exact feature name within the workspace. Imported
+        // lines may retain a stale ID, so do not reject that name match here.
+        // Still respect a child's explicit outcome on shared allocations.
+        const childOutcome = allocation.childOutcomes &&
+          Object.prototype.hasOwnProperty.call(allocation.childOutcomes, feature.id)
+          ? allocation.childOutcomes[feature.id]
+          : undefined;
+        return allocation.achievementStatus === "achieved" &&
+          childOutcome !== false &&
           stagePlanIndex(allocation.stage) >= finalStageIndex(finalStage);
       });
       const completed = isAtLeast(feature.status, "uat_done") || achievedFinalStage;

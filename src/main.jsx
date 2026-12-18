@@ -1309,12 +1309,19 @@ function timelineMonths(summaries) {
 function StatusPill({ tone, label }) {
   return <span className={`pill-status ${tone}`}>{label}</span>;
 }
-function SummaryCard({ label, value, hint }) {
+function SummaryCard({ label, value, hint, explanation, details = [] }) {
   return (
-    <div className="summary-card">
-      <div className="summary-label">{label}</div>
+    <div className="summary-card executive-kpi-card" tabIndex={0} aria-label={`${label}: ${value}. ${explanation || hint}. Hover or focus to see details.`}>
+      <div className="summary-label">{label} <span className="executive-kpi-info" aria-hidden="true">ⓘ</span></div>
       <div className="summary-value">{value}</div>
       <div className="summary-hint">{hint}</div>
+      <div className="executive-kpi-popover" role="note">
+        <strong>{label}: {value}</strong>
+        <p>{explanation || hint}</p>
+        <div className="executive-kpi-items">
+          {details.length ? details.map((item, index) => <div key={index} className="executive-kpi-item">{item}</div>) : <div className="executive-kpi-item">No matching items in this view.</div>}
+        </div>
+      </div>
     </div>
   );
 }
@@ -2191,40 +2198,63 @@ function ExecutiveDashboard({
           </div>
         </div>
       )}
-      <div className="summary-grid">
+      <div className="summary-grid executive-kpi-grid">
         <SummaryCard
           label="Workspaces"
           value={summaries.length}
-          hint="Current view"
+          hint="All workspaces in current filter"
+          explanation="Distinct workspaces in the current Executive Dashboard filter. This is not a count of workspaces with work scheduled during the July–December roadmap."
+          details={summaries.map((s) => `${s.workspace} · ${s.features.length} feature(s)`)}
         />
         <SummaryCard
           label="Delayed"
           value={summaries.filter((s) => s.overallTone === "delayed").length}
-          hint="Missed milestone"
+          hint="Workspaces with overdue milestones"
+          explanation="A workspace is delayed when at least one outstanding Build, SIT or UAT Internal workspace milestone is earlier than today. These are legacy milestone dates, not necessarily current Planning Allocations deadlines."
+          details={summaries.filter((s) => s.overallTone === "delayed").flatMap((s) =>
+            s.milestones.filter((m) => m.health.tone === "delayed").map((m) =>
+              `${s.workspace} · ${m.label} · due ${fmtDate(s.dates[m.key])} · ${m.health.blockers.length} outstanding feature(s)`
+            )
+          )}
         />
         <SummaryCard
           label="Due Next Sprint"
           value={summaries.filter((s) => s.overallTone === "due_next").length}
-          hint="Needs planning focus"
+          hint="Workspace milestones due soon"
+          explanation={`A workspace is due next sprint if it has an outstanding Build, SIT or UAT Internal milestone dated today through ${fmtDateValue(NEXT_SPRINT_END)} and is not already classified Delayed. This uses configured workspace milestone dates, not sprint allocation goals.`}
+          details={summaries.filter((s) => s.overallTone === "due_next").flatMap((s) =>
+            s.milestones.filter((m) => m.health.tone === "due_next").map((m) =>
+              `${s.workspace} · ${m.label} · due ${fmtDate(s.dates[m.key])}`
+            )
+          )}
         />
         <SummaryCard
           label="Completed / Ahead"
-          value={
-            summaries.filter((s) =>
-              ["completed", "ahead"].includes(s.overallTone),
-            ).length
-          }
-          hint="Meeting targets"
+          value={summaries.filter((s) => ["completed", "ahead"].includes(s.overallTone)).length}
+          hint="Workspaces meeting milestone checks"
+          explanation="This counts workspaces where all three legacy Build, SIT and UAT Internal milestone checks are met, not completed features or sprint achievements. 'Ahead' means those milestones are met before their target dates. This is why the total differs from delivery completions."
+          details={summaries.filter((s) => ["completed", "ahead"].includes(s.overallTone)).map((s) =>
+            `${s.workspace} · ${s.overallLabel} · ${s.features.length} feature(s)`
+          )}
         />
         <SummaryCard
           label="Blocking Features"
           value={summaries.reduce((n, s) => n + s.blockers.length, 0)}
-          hint="Blocking milestones"
+          hint="Features below milestone status"
+          explanation="Each feature is counted once per workspace if its saved feature status falls below the required Build, SIT or UAT Internal milestone stage. The count does not necessarily mean that the feature is actively blocked, and currently does not use achieved Sprint Planning results."
+          details={summaries.flatMap((s) => s.blockers.map((f) => {
+            const missing = s.milestones.filter((m) => m.health.blockers.some((b) => b.id === f.id)).map((m) => m.label).join(", ");
+            return `${s.workspace} · ${f.feature_name} · missing ${missing} · saved status: ${STATUS_LABEL[f.status] || "Initial"}`;
+          }))}
         />
         <SummaryCard
           label="Critical Blocking"
           value={summaries.reduce((n, s) => n + s.criticalBlockers, 0)}
-          hint="Critical blockers"
+          hint="Blockers with 1,000+ users"
+          explanation="Of the legacy milestone-blocking features, only those with user_count of at least 1,000 are classified Critical. This is a user-volume threshold, not a manually set delivery-risk rating."
+          details={summaries.flatMap((s) => s.blockers.filter((f) => priority(f.user_count) === "Critical").map((f) =>
+            `${s.workspace} · ${f.feature_name} · ${Number(f.user_count || 0).toLocaleString()} users`
+          ))}
         />
       </div>
       {showQuarterPipeline && (

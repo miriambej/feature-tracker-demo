@@ -1,4 +1,4 @@
-# Production refresh: match fully completed feature-name boxes to their sage rows.
+# Production refresh: correct planned UAT quarter-end status and reveal feature comments on hover.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

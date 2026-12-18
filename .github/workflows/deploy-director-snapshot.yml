@@ -1,4 +1,4 @@
-# Production refresh: recognise executive achieved Build when feature mapping uses name/workspace.
+# Production refresh: one-time historical achieved backfill for Q1 S1–S6 committed goals.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

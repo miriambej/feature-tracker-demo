@@ -1,4 +1,4 @@
-# Production refresh: correct planned UAT quarter-end status and reveal feature comments on hover.
+# Production refresh: S6 UAT without Expected Completed correctly continues beyond Q2.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:

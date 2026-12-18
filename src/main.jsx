@@ -8,6 +8,26 @@ import { downloadSprintCommitmentsSvg } from "./SprintCommitmentsVector.js";
 import "./styles.css";
 
 const STORAGE_KEY = "feature-tracker-v2-full";
+const LEGACY_RESULTS_BACKFILL_VERSION = 1;
+
+// Historic S1–S6 goals predate result tracking. Treat only unassessed goals
+// as achieved; never override an explicitly recorded missed/achieved result
+// or change any allocation from S7 onward.
+function backfillLegacyGoalResults(rows) {
+  return (rows || []).map((allocation) => {
+    const sprint = normaliseSprintName(allocation.sprint);
+    const legacySprint = /^26Q1S[1-6]$/.test(sprint);
+    const goal = !!allocation.isStageComplete ||
+      Object.values(allocation.childOutcomes || {}).some(Boolean);
+    const unassessed = !allocation.achievementStatus ||
+      allocation.achievementStatus === "pending";
+    return legacySprint && goal && unassessed
+      ? { ...allocation, achievementStatus: "achieved", legacyResultBackfill: true }
+      : allocation;
+  });
+}
+
+
 const TODAY = new Date();
 TODAY.setHours(0, 0, 0, 0);
 const QUARTER_SPRINT_BASE = new Date(2026, 6, 1);
@@ -4123,6 +4143,7 @@ function DeliveryPlan({
       sprintPlanningDisplay,
       completedFeatureClosures,
       completedFeatureComments,
+      legacyResultsBackfillVersion,
       sprintReviewManual: (() => { try { return JSON.parse(localStorage.getItem(SPRINT_REVIEW_MANUAL_KEY)||"{}"); } catch { return {}; } })(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -4348,7 +4369,12 @@ function DeliveryPlan({
               ].filter(Boolean),
             ),
           ).sort()[0] || "26Q1S1";
-        setAllocations(restoredAllocations);
+        setAllocations(
+          (data.legacyResultsBackfillVersion || 0) < LEGACY_RESULTS_BACKFILL_VERSION
+            ? backfillLegacyGoalResults(restoredAllocations)
+            : restoredAllocations,
+        );
+        setLegacyResultsBackfillVersion(LEGACY_RESULTS_BACKFILL_VERSION);
         setCapacities(restoredCapacities);
         setDaysOff(restoredDaysOff);
         setSprintDates(restoredSprintDates);
@@ -4854,7 +4880,8 @@ function DeliveryPlan({
         });
         return Array.from(byKey.values());
       });
-      setAllocations(imported);
+      setAllocations(backfillLegacyGoalResults(imported));
+      setLegacyResultsBackfillVersion(LEGACY_RESULTS_BACKFILL_VERSION);
       setCapacities(importedCaps);
       setDaysOff(importedDaysOff);
       setImportDiagnostics(diagnostics);
@@ -7995,6 +8022,7 @@ function App() {
   const [selectedMigrationWorkspace, setSelectedMigrationWorkspace] = useState(null);
   const [editing, setEditing] = useState(null);
   const [loaded, setLoaded] = useState(false);
+  const [legacyResultsBackfillVersion, setLegacyResultsBackfillVersion] = useState(LEGACY_RESULTS_BACKFILL_VERSION);
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -8004,7 +8032,10 @@ function App() {
         setMilestones(
           buildWorkspaceMilestones(normalisedFeatures, saved.milestones || {}),
         );
-        setAllocations((saved.allocations || []).flatMap(expandSharedAllocation));
+        const savedAllocations = (saved.allocations || []).flatMap(expandSharedAllocation);
+        const needsLegacyBackfill = (saved.legacyResultsBackfillVersion || 0) < LEGACY_RESULTS_BACKFILL_VERSION;
+        setAllocations(needsLegacyBackfill ? backfillLegacyGoalResults(savedAllocations) : savedAllocations);
+        setLegacyResultsBackfillVersion(LEGACY_RESULTS_BACKFILL_VERSION);
         setCapacities(saved.capacities || []);
         setDaysOff(saved.daysOff || []);
         setSprintDates(saved.sprintDates || []);
@@ -8043,6 +8074,7 @@ function App() {
             sprintPlanningDisplay,
             completedFeatureClosures,
             completedFeatureComments,
+            legacyResultsBackfillVersion,
           }),
         ),
       200,
@@ -8063,6 +8095,7 @@ function App() {
     sprintPlanningDisplay,
     completedFeatureClosures,
     completedFeatureComments,
+    legacyResultsBackfillVersion,
     loaded,
   ]);
   useEffect(() => {

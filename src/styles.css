@@ -450,8 +450,8 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 .allocation-chip.not-achieved small{color:#fca5a5!important}
 .app.light .allocation-chip.goal{background:#fff4b8!important;border-color:#e6c900!important;color:#5b5200!important}
 .app.light .allocation-chip.goal small{color:#6b5d00!important}
-.app.light .allocation-chip.goal-achieved{background:#dff6dd!important;border-color:#9fd89f!important;color:#107c10!important}
-.app.light .allocation-chip.goal-achieved small{color:#107c10!important}
+.app.light .allocation-chip.goal-achieved{background:#8dea88!important;border-color:#6dcf6a!important;color:#263746!important}
+.app.light .allocation-chip.goal-achieved small{color:#263746!important}
 .app.light .allocation-chip.stretch-achieved{background:#107c10!important;border-color:#0b6a0b!important;color:#fff!important}
 .app.light .allocation-chip.stretch-achieved small{color:#e6ffe6!important}
 .app.light .allocation-chip.not-achieved{background:#fde7e9!important;border-color:#f3b4ba!important;color:#a4262c!important}
@@ -459,4 +459,327 @@ table{font-size:12px}th{height:36px;padding:8px 10px;background:#1d2125;color:#9
 
 @media(max-width:1250px){
   .sprint-planning-grid{grid-template-columns:1fr}
+}
+
+
+/* Director Snapshot: the commitments table remains deliberately narrow for slide copy,
+   but the containing Sprint Review page must fill the viewport. */
+.sprint-review-dashboard{width:100%;max-width:none!important;margin:0}
+.sprint-review-dashboard>.ds-wrap{width:100%;max-width:none}
+.sprint-review-dashboard .sprint-review-capture{width:100%;max-width:500px}
+.app.light .ds-table th,.app.light .ds-table td{color:inherit;background-color:transparent}
+.app.light .ds-table th{border-color:#d5d5d5}
+.app.light .ds-board .ds-table th button,
+.app.light .ds-board .ds-table th button:hover,
+.app .ds-board .ds-table th button,
+.app .ds-board .ds-table th button:hover{
+  background:transparent!important;box-shadow:none!important;border:0!important;
+  color:inherit!important;border-radius:0!important;padding:0!important;
+  min-height:0!important;line-height:1.2!important;text-decoration:none
+}
+.app.light .ds-board .ds-table tbody tr.ds-alt>th,
+.app.light .ds-board .ds-table tbody tr.ds-alt>td:not(.ds-cell){background:#f3f5f7}
+.app.light .ds-board .ds-table tbody tr.ds-child>th,
+.app.light .ds-board .ds-table tbody tr.ds-child>td:not(.ds-cell){background:#f7f7f7}
+.app.light .ds-board .ds-table tbody td.ds-achieved{background:#8dea88;color:#565656}
+.app.light .ds-board .ds-table tbody td.ds-stretch{background:#008a00;color:#fff}
+.app.light .ds-board .ds-table tbody td.ds-missed{background:#ff1010;color:#fff}
+.app.light .ds-board .ds-table tbody td.ds-pending{background:#ffda00;color:#666}
+.app.light .ds-board .ds-table tbody td.ds-planned{background:transparent;color:#737373}
+/* On-hold rows must never obscure previously achieved, missed or pending goals. */
+.app.light .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed),
+.app .ds-board .ds-table tbody tr.ds-on-hold td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed){background:#e5e5e5!important;color:#818181!important}
+.app.light .ds-board .ds-table tbody tr:hover>td,
+.app .ds-board .ds-table tbody tr:hover>td{box-shadow:none}
+/* Keep State and Feature text consistent with active rows. */
+.app.light .ds-board .ds-table tbody tr.ds-on-hold>th,
+.app.light .ds-board .ds-table tbody tr.ds-on-hold>td:not(.ds-cell),
+.app .ds-board .ds-table tbody tr.ds-on-hold>th,
+.app .ds-board .ds-table tbody tr.ds-on-hold>td:not(.ds-cell){color:#1d1d1d!important}
+.app.light .ds-board .ds-table .ds-state{color:#666}
+.app.light .ds-board .ds-summary h3{color:#111}
+.app.light .ds-board .ds-table thead th{color:#666;background:transparent}
+.app.light .ds-board .ds-outcomes td.ds-achieved{background:#cdf1d8!important}
+.app.light .ds-board .ds-outcomes td.ds-stretch{background:#00a85a!important}
+.app.light .ds-board .ds-outcomes td.ds-missed{background:#ed8032!important}
+
+/* On-hold label stays black, while only non-goal sprint cells are muted. */
+.app.light .ds-board .ds-table tbody tr.ds-on-hold>td.ds-state,
+.app .ds-board .ds-table tbody tr.ds-on-hold>td.ds-state{color:#1d1d1d!important}
+
+/* Director Snapshot: softer text for slide readability, without dimming On hold labels. */
+.app.light .ds-board .ds-summary h3{color:#353a40}
+.app.light .ds-board .ds-table thead th{color:#656c75;background:transparent}
+.app.light .ds-board .ds-table tbody tr:not(.ds-on-hold)>th{color:#353a40}
+
+/* Director Snapshot: readable alternating neutral rows, while goal outcomes retain their own colours. */
+.app.light .ds-board .ds-table tbody tr.ds-main.ds-alt:not(.ds-on-hold)>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed),
+.app .ds-board .ds-table tbody tr.ds-main.ds-alt:not(.ds-on-hold)>td.ds-cell:not(.ds-achieved):not(.ds-stretch):not(.ds-missed):not(.ds-pending):not(.ds-completed){background:#f3f5f7!important}
+.app.light .ds-board .ds-table tbody td.ds-completed,
+.app .ds-board .ds-table tbody td.ds-completed{background:#e5ece8!important;color:#5a7165!important;font-weight:400}
+.app.light .ds-board .ds-table tbody td.ds-completed-start,
+.app .ds-board .ds-table tbody td.ds-completed-start{box-shadow:inset 3px 0 #56826c!important}
+
+
+/* Sprint Review commitments — readable in a narrow PowerPoint capture. */
+.sprint-review-dashboard .sprint-review-compact-head{align-items:center;min-width:0}
+.sprint-review-dashboard .sprint-review-compact-head h2{
+  white-space:nowrap;
+  font-size:16px;
+  line-height:1.25;
+  letter-spacing:0;
+}
+.sprint-review-dashboard .sprint-review-compact-actions{flex-shrink:0}
+.sprint-review-dashboard .sprint-review-compact-table{table-layout:fixed;width:100%;min-width:0}
+.sprint-review-dashboard .sprint-review-compact-table th:nth-child(1),
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name{width:43%!important}
+.sprint-review-dashboard .sprint-review-compact-table th:nth-child(2),
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-person-cell{width:32%!important}
+.sprint-review-dashboard .sprint-review-compact-table th:nth-child(3){width:25%!important}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name{
+  white-space:normal!important;
+  overflow-wrap:break-word;
+  word-break:normal;
+  vertical-align:top!important;
+  padding:6px 7px;
+}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name strong{
+  display:block;
+  white-space:normal!important;
+  overflow-wrap:break-word;
+  word-break:normal;
+  font-size:10.5px!important;
+  line-height:1.25;
+}
+
+/* Slide-friendly feature wrapping; leave no oversized empty sprint-stage column. */
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name strong{font-size:10.1px!important;line-height:1.23}
+.sprint-review-dashboard .sprint-review-compact-table td:last-child{white-space:normal;overflow-wrap:normal}
+
+/* Compact SVG export is resolution-independent when placed in PowerPoint. */
+.sprint-review-dashboard .sprint-review-svg-button{display:inline-flex;align-items:center;justify-content:center;height:28px;min-width:40px;padding:4px 6px;border:1px solid #a6b5c9;border-radius:5px;background:#f5f7fa;color:#294365;font:700 10px Arial,Helvetica,sans-serif;cursor:pointer}
+.sprint-review-dashboard .sprint-review-svg-button:hover{background:#e6edf6}
+.sprint-review-dashboard .sprint-review-compact-actions{gap:5px}
+
+/* Keep the feature-name column deliberately narrow so long names wrap in exports. */
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name strong{
+  width:100%;max-width:100%;white-space:normal!important;
+  overflow-wrap:break-word!important;
+}
+
+
+/* Slide insert: the commitments visual should be a narrow sidebar-sized table,
+   not a full-width report shrunk down to 30% inside PowerPoint.
+   Approx. 180px Feature column naturally wraps after "Post Schools Destination Survey". */
+.sprint-review-dashboard .sprint-review-capture,
+.sprint-review-dashboard .sprint-review-compact-panel,
+.sprint-review-dashboard .sprint-review-compact-head{
+  width:380px;
+  max-width:100%;
+}
+.sprint-review-dashboard .sprint-review-compact-table{
+  width:380px;
+  max-width:100%;
+  min-width:0;
+  table-layout:fixed;
+}
+.sprint-review-dashboard .sprint-review-compact-table th:nth-child(1),
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name{
+  width:48%!important;
+}
+.sprint-review-dashboard .sprint-review-compact-table th:nth-child(2),
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-person-cell{
+  width:25%!important;
+}
+.sprint-review-dashboard .sprint-review-compact-table th:nth-child(3){
+  width:27%!important;
+}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name{
+  padding:5px 7px;
+}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name strong{
+  font-size:10.1px!important;
+  line-height:1.24;
+  white-space:normal!important;
+}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-person-cell{
+  padding-right:7px;
+  white-space:nowrap;
+}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-goal-number{
+  margin-left:3px;
+}
+.sprint-review-dashboard .sprint-review-compact-head{
+  flex-wrap:wrap;
+  gap:4px 8px;
+}
+.sprint-review-dashboard .sprint-review-compact-head h2{
+  white-space:nowrap;
+  font-size:15px;
+}
+.sprint-review-dashboard .sprint-review-compact-actions{
+  flex-wrap:wrap;
+  gap:5px;
+}
+
+
+/* Executive slide export design system — aligns Current Features with the
+   Director Snapshot and sprint metrics. Scoped to Sprint Review only. */
+.sprint-review-dashboard{
+  --sr-slide-ink:#263746;
+  --sr-slide-line:#b7c1cb;
+  --sr-slide-alt:#f2f4f6;
+  --sr-slide-yellow:#ffe35b;
+}
+.sprint-review-dashboard .sprint-review-compact-table{
+  font-family:Arial,Helvetica,sans-serif!important;
+  color:var(--sr-slide-ink)!important;
+  border-collapse:collapse;
+  line-height:1.22;
+}
+.sprint-review-dashboard .sprint-review-compact-table th,
+.sprint-review-dashboard .sprint-review-compact-table td{
+  border:1px solid var(--sr-slide-line)!important;
+  color:var(--sr-slide-ink)!important;
+  padding:4px 6px;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:11px!important;
+  line-height:1.22;
+}
+.sprint-review-dashboard .sprint-review-compact-table thead th{
+  background:#f2f4f6!important;
+  font-size:11px!important;
+  font-weight:700;
+  color:var(--sr-slide-ink)!important;
+}
+.sprint-review-dashboard .sprint-review-compact-table tbody tr:nth-child(even) td:not(.sprint-review-stage-goal){
+  background:var(--sr-slide-alt);
+}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-workspace-name strong{
+  color:var(--sr-slide-ink)!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:11px!important;
+  font-weight:700;
+  line-height:1.25;
+}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-person-cell>span{
+  color:var(--sr-slide-ink)!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:11px!important;
+}
+.sprint-review-dashboard .sprint-review-compact-table .sprint-review-stage-goal,
+.app.light .sprint-review-dashboard .sprint-review-compact-table .sprint-review-stage-goal{
+  background:var(--sr-slide-yellow)!important;
+  color:var(--sr-slide-ink)!important;
+  font-weight:600;
+}
+.sprint-review-dashboard .sprint-review-goal-number{
+  background:#2f5da8!important;
+  color:#fff!important;
+}
+
+
+/* Delivery Plan: quiet post-completion fill, similar to the Director Snapshot.
+   Only empty cells strictly after an achieved final stage receive this state. */
+.allocation-matrix td.allocation-post-completion,
+.app.light .allocation-matrix td.allocation-post-completion,
+.app .allocation-matrix td.allocation-post-completion{
+ background:#e5ece8!important;
+ box-shadow:none!important;
+ border-color:#d1ddd6!important;
+}
+.allocation-matrix .allocation-workspace-group-row td.allocation-post-completion,
+.app.light .allocation-matrix .allocation-workspace-group-row td.allocation-post-completion{
+ background:#e5ece8!important;
+}
+.allocation-matrix .allocation-workspace-group-row td.allocation-workspace-sprint{
+ border-top:1px solid rgba(79,140,255,.22);
+ border-bottom:1px solid rgba(79,140,255,.18);
+ background:rgba(79,140,255,.08);
+}
+.app.light .allocation-matrix .allocation-workspace-group-row td.allocation-workspace-sprint{
+ background:#eef2ff;
+ border-color:#d9def8;
+}
+
+
+/* Fully finished work: calm sage treatment across the workspace and its child
+   features, not just a block in each future sprint. Keep actions interactive. */
+.allocation-matrix tbody tr.allocation-fully-complete>td,
+.app.light .allocation-matrix tbody tr.allocation-fully-complete>td,
+.app .allocation-matrix tbody tr.allocation-fully-complete>td{
+  background:#e5ece8!important;
+  border-color:#d1ddd6!important;
+}
+.allocation-matrix tbody tr.allocation-fully-complete>td:first-child,
+.app.light .allocation-matrix tbody tr.allocation-fully-complete>td:first-child{
+  box-shadow:inset 3px 0 #56826c!important;
+}
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-feature-link,
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-feature-cell,
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-workspace-group-heading,
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-feature-summary{
+  color:#4c6259!important;
+}
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-chip{
+  opacity:.78;
+}
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-chip:focus-visible,
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-chip:hover{
+  opacity:1;
+}
+/* The green completion timeline has no repeated inner border markers. */
+.allocation-matrix td.allocation-post-completion,
+.app.light .allocation-matrix td.allocation-post-completion,
+.app .allocation-matrix td.allocation-post-completion{
+  box-shadow:none!important;
+}
+
+
+/* Match the feature-name button to its fully completed sage row.
+   Keep the button and its keyboard focus state functional. */
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-feature-link,
+.app.light .allocation-matrix tbody tr.allocation-fully-complete .allocation-feature-link,
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-nested-feature-name,
+.app.light .allocation-matrix tbody tr.allocation-fully-complete .allocation-nested-feature-name{
+  background:#e5ece8!important;
+  color:#4c6259!important;
+}
+.allocation-matrix tbody tr.allocation-fully-complete .allocation-feature-link:hover{
+  color:#274d3e!important;
+  text-decoration:underline;
+}
+
+
+/* Executive Dashboard: evidence and definitions behind the six summary KPIs.
+   Accessible through mouse hover or keyboard focus, with a scrollable item list. */
+.executive-kpi-grid{overflow:visible;position:relative;isolation:isolate}
+.executive-kpi-grid .executive-kpi-card{position:relative;cursor:help;outline-offset:3px}
+.executive-kpi-grid .executive-kpi-card:hover,
+.executive-kpi-grid .executive-kpi-card:focus-visible,
+.executive-kpi-grid .executive-kpi-card:focus-within{z-index:30}
+.executive-kpi-info{font-size:12px;opacity:.8;float:right}
+.executive-kpi-popover{
+  display:none;position:absolute;z-index:45;top:calc(100% + 8px);left:0;
+  width:min(410px,calc(100vw - 32px));max-width:none;padding:14px;
+  color:#eef2f8;background:#182336;border:1px solid #53677f;
+  border-radius:12px;box-shadow:0 16px 38px rgba(0,0,0,.3);
+  font-size:12px;line-height:1.45;text-transform:none;
+  letter-spacing:normal;text-align:left;cursor:default;
+}
+.executive-kpi-grid .executive-kpi-card:nth-child(n+4) .executive-kpi-popover{left:auto;right:0}
+.executive-kpi-card:hover .executive-kpi-popover,
+.executive-kpi-card:focus-visible .executive-kpi-popover,
+.executive-kpi-card:focus-within .executive-kpi-popover{display:block}
+.executive-kpi-popover>strong{font-size:13px;color:inherit}
+.executive-kpi-popover p{margin:8px 0 10px;color:#c8d7e7;font-size:12px}
+.executive-kpi-items{max-height:280px;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid #43566c}
+.executive-kpi-item{padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.1);overflow-wrap:anywhere;color:#e8eef8}
+.app.light .executive-kpi-popover{background:#fff;color:#253349;border-color:#bdc9d5;box-shadow:0 14px 32px rgba(18,33,54,.23)}
+.app.light .executive-kpi-popover p{color:#40526a}
+.app.light .executive-kpi-item{color:#253349;border-bottom-color:#e4e9ef}
+.app.light .executive-kpi-items{border-top-color:#cdd7e2}
+@media(max-width:1000px){
+  .executive-kpi-grid .executive-kpi-card:nth-child(n+4) .executive-kpi-popover{left:0;right:auto}
+  .executive-kpi-grid .executive-kpi-card:nth-child(even) .executive-kpi-popover{left:auto;right:0}
 }

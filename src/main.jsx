@@ -2,9 +2,34 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MIGRATION_FEATURE_NAMES } from "./migrationCatalog.js";
 import SprintPlanning from "./SprintPlanning.jsx";
+import DirectorSnapshot from "./DirectorSnapshot.jsx";
+import SprintReviewSummary, { SPRINT_REVIEW_MANUAL_KEY } from "./SprintReviewSummary.jsx";
+import { downloadSprintCommitmentsSvg } from "./SprintCommitmentsVector.js";
 import "./styles.css";
 
 const STORAGE_KEY = "feature-tracker-v2-full";
+const LEGACY_RESULTS_BACKFILL_VERSION = 1;
+
+// Historic S1–S6 goals predate result tracking. Treat only unassessed goals
+// as achieved; never override an explicitly recorded missed/achieved result
+// or change any allocation from S7 onward.
+function backfillLegacyGoalResults(rows) {
+  return (rows || []).map((allocation) => {
+    const sprint = normaliseSprintName(allocation.sprint);
+    const legacySprint = /^26Q1S[1-6]$/.test(sprint);
+    const childOutcomes = Object.values(allocation.childOutcomes || {});
+    const goal = childOutcomes.length
+      ? childOutcomes.some(Boolean)
+      : !!allocation.isStageComplete;
+    const unassessed = !allocation.achievementStatus ||
+      allocation.achievementStatus === "pending";
+    return legacySprint && goal && unassessed
+      ? { ...allocation, achievementStatus: "achieved", legacyResultBackfill: true }
+      : allocation;
+  });
+}
+
+
 const TODAY = new Date();
 TODAY.setHours(0, 0, 0, 0);
 const QUARTER_SPRINT_BASE = new Date(2026, 6, 1);
@@ -1284,12 +1309,19 @@ function timelineMonths(summaries) {
 function StatusPill({ tone, label }) {
   return <span className={`pill-status ${tone}`}>{label}</span>;
 }
-function SummaryCard({ label, value, hint }) {
+function SummaryCard({ label, value, hint, explanation, details = [] }) {
   return (
-    <div className="summary-card">
-      <div className="summary-label">{label}</div>
+    <div className="summary-card executive-kpi-card" tabIndex={0} aria-label={`${label}: ${value}. ${explanation || hint}. Hover or focus to see details.`}>
+      <div className="summary-label">{label} <span className="executive-kpi-info" aria-hidden="true">ⓘ</span></div>
       <div className="summary-value">{value}</div>
       <div className="summary-hint">{hint}</div>
+      <div className="executive-kpi-popover" role="note">
+        <strong>{label}: {value}</strong>
+        <p>{explanation || hint}</p>
+        <div className="executive-kpi-items">
+          {details.length ? details.map((item, index) => <div key={index} className="executive-kpi-item">{item}</div>) : <div className="executive-kpi-item">No matching items in this view.</div>}
+        </div>
+      </div>
     </div>
   );
 }
@@ -1693,10 +1725,18 @@ function ExecutiveDashboard({
   };
   const featureCompletionRows = filtered
     .map((feature) => {
-      const finalStage = finalStageByFeatureId?.[feature.id]
+      const featureAllocations = executiveAllocationsForFeature(feature);
+      const configuredFinalStage = finalStageByFeatureId?.[feature.id]
         ? normaliseFinalStage(finalStageByFeatureId[feature.id])
         : defaultFinalStageForFeature(feature);
-      const plannedCompletion = executiveAllocationsForFeature(feature)
+      // Executive-only safeguard: UAT work after BA Sign Off means this feature
+      // is still in delivery. Do not mistake an outdated final-stage setting
+      // for completion. This does not update the stored final stage or sprint KPIs.
+      const finalStage = configuredFinalStage !== "UAT" &&
+        featureAllocations.some((allocation) => stageLifecycle(allocation.stage) === "UAT")
+          ? "UAT"
+          : configuredFinalStage;
+      const plannedCompletion = featureAllocations
         .filter((allocation) => {
           const ids = allocationFeatureIds(allocation);
           const directlyLinked = ids.includes(feature.id);
@@ -1733,7 +1773,24 @@ function ExecutiveDashboard({
         ? plannedFinishValue
         : workspaceFinishValue;
       const finishDate = parseDate(finishValue);
-      const completed = isAtLeast(feature.status, "uat_done");
+      // Expected Completed is a commitment, not an achievement. A feature is
+      // complete here only when the configured (or UAT-corrected) final stage
+      // has an explicitly achieved allocation, or its saved status is Done.
+      const achievedFinalStage = featureAllocations.some((allocation) => {
+        // executiveAllocationsForFeature has already matched the allocation
+        // by linked ID or exact feature name within the workspace. Imported
+        // lines may retain a stale ID, so do not reject that name match here.
+        // Still respect a child's explicit outcome on shared allocations.
+        const childOutcome = allocation.childOutcomes &&
+          Object.prototype.hasOwnProperty.call(allocation.childOutcomes, feature.id)
+          ? allocation.childOutcomes[feature.id]
+          : undefined;
+        return allocation.achievementStatus === "achieved" &&
+          childOutcome !== false &&
+          stagePlanIndex(allocation.stage) >= finalStageIndex(finalStage);
+      });
+      const completed = isAtLeast(feature.status, "uat_done") || achievedFinalStage;
+      const displayStatus = completed ? "Completed" : (STATUS_LABEL[feature.status] || "Initial");
       const tone = completed
         ? "completed"
         : plannedCompletion && !finishDate
@@ -1762,6 +1819,7 @@ function ExecutiveDashboard({
         finishDate,
         finishSprint,
         targetSource: plannedCompletion ? "feature-plan" : "workspace",
+        displayStatus,
         tone,
         label,
       };
@@ -1792,7 +1850,10 @@ function ExecutiveDashboard({
       const completion = rows
         .filter(
           (row) =>
-            stagePlanIndex(row.stage) >= finalStageIndex(finalStage),
+            stagePlanIndex(row.stage) >= finalStageIndex(finalStage) &&
+            (allocationFeatureIds(row).includes(feature.id)
+              ? allocationFeatureComplete(row, feature.id)
+              : !!row.isStageComplete),
         )
         .at(-1);
       const fallbackFinish = parseDate(
@@ -1833,7 +1894,7 @@ function ExecutiveDashboard({
         completionSprint,
         endValue,
         endDate: parseDate(endValue),
-        isEndFinalised: !!(completion || fallbackFinish),
+        isEndFinalised: !!completion || feature.status === "uat_done",
       };
     })
     .filter(Boolean);
@@ -1873,16 +1934,14 @@ function ExecutiveDashboard({
     const rows = group.rows.sort((a, b) =>
       normaliseSprintName(a.sprint).localeCompare(normaliseSprintName(b.sprint)),
     );
-    const completedUat = rows
-      .filter(
-        (row) =>
-          row.stage === "UAT" &&
-          row.isStageComplete,
-      )
+    // Only an explicitly Expected Completed final-stage UAT closes a plan.
+    // A UAT allocation without that flag is ongoing work, including in S6.
+    const plannedUat = rows
+      .filter((row) => stageLifecycle(row.stage) === "UAT" && row.isStageComplete)
       .at(-1);
     const firstSprint = normaliseSprintName(rows[0]?.sprint);
     const latestSprint = normaliseSprintName(rows.at(-1)?.sprint);
-    const completionSprint = normaliseSprintName(completedUat?.sprint);
+    const completionSprint = normaliseSprintName(plannedUat?.sprint);
     const startValue = executiveSprintDateById.get(firstSprint)?.startDate || "";
     const plannedThroughValue =
       executiveSprintDateById.get(latestSprint)?.endDate || "";
@@ -1903,7 +1962,7 @@ function ExecutiveDashboard({
       completionSprint,
       endValue,
       endDate: parseDate(endValue),
-      isEndFinalised: !!completedUat,
+      isEndFinalised: !!plannedUat,
     };
   });
   const roadmapFeaturePlans = [...pipelineFeaturePlans, ...allocationOnlyPlans];
@@ -2019,14 +2078,12 @@ function ExecutiveDashboard({
       const visualEnd = continuing
         ? group.plannedThroughDate || group.endDate || start
         : group.endDate || group.plannedThroughDate || start;
-      const plannedToQuarterEnd =
-        continuing &&
-        group.plannedThroughDate &&
+      // S6 is the final Q2 sprint. Reaching S6 without an Expected
+      // Completed final stage means the outstanding work rolls into Q3.
+      const beyondQ2 = continuing && group.plannedThroughDate &&
         group.plannedThroughDate >= new Date(2026, 11, 24);
       const planningLabel = continuing
-        ? plannedToQuarterEnd
-          ? "Continues beyond Q2"
-          : "Planning in progress"
+        ? beyondQ2 ? "Continues beyond Q2" : "Planning in progress"
         : "Planned completion";
       const left = Math.max(0, Math.min(100, ((start - deliveryWindowStart) / deliveryWindowMs) * 100));
       const right = Math.max(left + 1, Math.min(100, ((visualEnd - deliveryWindowStart) / deliveryWindowMs) * 100));
@@ -2141,40 +2198,63 @@ function ExecutiveDashboard({
           </div>
         </div>
       )}
-      <div className="summary-grid">
+      <div className="summary-grid executive-kpi-grid">
         <SummaryCard
           label="Workspaces"
           value={summaries.length}
-          hint="Current view"
+          hint="All workspaces in current filter"
+          explanation="Distinct workspaces in the current Executive Dashboard filter. This is not a count of workspaces with work scheduled during the July–December roadmap."
+          details={summaries.map((s) => `${s.workspace} · ${s.features.length} feature(s)`)}
         />
         <SummaryCard
           label="Delayed"
           value={summaries.filter((s) => s.overallTone === "delayed").length}
-          hint="Missed milestone"
+          hint="Workspaces with overdue milestones"
+          explanation="A workspace is delayed when at least one outstanding Build, SIT or UAT Internal workspace milestone is earlier than today. These are legacy milestone dates, not necessarily current Planning Allocations deadlines."
+          details={summaries.filter((s) => s.overallTone === "delayed").flatMap((s) =>
+            s.milestones.filter((m) => m.health.tone === "delayed").map((m) =>
+              `${s.workspace} · ${m.label} · due ${fmtDate(s.dates[m.key])} · ${m.health.blockers.length} outstanding feature(s)`
+            )
+          )}
         />
         <SummaryCard
           label="Due Next Sprint"
           value={summaries.filter((s) => s.overallTone === "due_next").length}
-          hint="Needs planning focus"
+          hint="Workspace milestones due soon"
+          explanation={`A workspace is due next sprint if it has an outstanding Build, SIT or UAT Internal milestone dated today through ${fmtDateValue(NEXT_SPRINT_END)} and is not already classified Delayed. This uses configured workspace milestone dates, not sprint allocation goals.`}
+          details={summaries.filter((s) => s.overallTone === "due_next").flatMap((s) =>
+            s.milestones.filter((m) => m.health.tone === "due_next").map((m) =>
+              `${s.workspace} · ${m.label} · due ${fmtDate(s.dates[m.key])}`
+            )
+          )}
         />
         <SummaryCard
           label="Completed / Ahead"
-          value={
-            summaries.filter((s) =>
-              ["completed", "ahead"].includes(s.overallTone),
-            ).length
-          }
-          hint="Meeting targets"
+          value={summaries.filter((s) => ["completed", "ahead"].includes(s.overallTone)).length}
+          hint="Workspaces meeting milestone checks"
+          explanation="This counts workspaces where all three legacy Build, SIT and UAT Internal milestone checks are met, not completed features or sprint achievements. 'Ahead' means those milestones are met before their target dates. This is why the total differs from delivery completions."
+          details={summaries.filter((s) => ["completed", "ahead"].includes(s.overallTone)).map((s) =>
+            `${s.workspace} · ${s.overallLabel} · ${s.features.length} feature(s)`
+          )}
         />
         <SummaryCard
           label="Blocking Features"
           value={summaries.reduce((n, s) => n + s.blockers.length, 0)}
-          hint="Blocking milestones"
+          hint="Features below milestone status"
+          explanation="Each feature is counted once per workspace if its saved feature status falls below the required Build, SIT or UAT Internal milestone stage. The count does not necessarily mean that the feature is actively blocked, and currently does not use achieved Sprint Planning results."
+          details={summaries.flatMap((s) => s.blockers.map((f) => {
+            const missing = s.milestones.filter((m) => m.health.blockers.some((b) => b.id === f.id)).map((m) => m.label).join(", ");
+            return `${s.workspace} · ${f.feature_name} · missing ${missing} · saved status: ${STATUS_LABEL[f.status] || "Initial"}`;
+          }))}
         />
         <SummaryCard
           label="Critical Blocking"
           value={summaries.reduce((n, s) => n + s.criticalBlockers, 0)}
-          hint="Critical blockers"
+          hint="Blockers with 1,000+ users"
+          explanation="Of the legacy milestone-blocking features, only those with user_count of at least 1,000 are classified Critical. This is a user-volume threshold, not a manually set delivery-risk rating."
+          details={summaries.flatMap((s) => s.blockers.filter((f) => priority(f.user_count) === "Critical").map((f) =>
+            `${s.workspace} · ${f.feature_name} · ${Number(f.user_count || 0).toLocaleString()} users`
+          ))}
         />
       </div>
       {showQuarterPipeline && (
@@ -2481,7 +2561,7 @@ function ExecutiveDashboard({
                   </td>
                   <td><b>{row.feature.feature_name}</b></td>
                   <td>{row.feature.workspace}</td>
-                  <td>{STATUS_LABEL[row.feature.status] || "Initial"}</td>
+                  <td>{row.displayStatus}</td>
                   <td>{row.feature.owner || "Not assigned"}</td>
                   <td><StatusPill tone={row.tone} label={row.label} /></td>
                 </tr>
@@ -3038,6 +3118,43 @@ function DeliveryPlan({
       text,
       owner: "Comment",
       sprintId: allocation?.sprint || "",
+      left: Math.min(window.innerWidth - 170, Math.max(170, rect.left + rect.width / 2)),
+      top: Math.max(12, rect.top - 10),
+    });
+  }
+  function showFeatureRowComments(event, row) {
+    // Feature-level notes are maintained in Edit Feature, not in sprint tasks.
+    const feature = featureForAllocationMatrixRow(row);
+    const notes = String(feature?.notes || "").trim();
+    if (!notes) {
+      setCapacityTooltip(null);
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    setCapacityTooltip({
+      text: notes,
+      owner: "Feature notes",
+      sprintId: row.item,
+      left: Math.min(window.innerWidth - 170, Math.max(170, rect.left + rect.width / 2)),
+      top: Math.max(12, rect.top - 10),
+    });
+  }
+  function showWorkspaceFeatureNotes(event, group) {
+    // Workspace view aggregates saved feature notes. Never include task
+    // stageComment fields: those belong to individual allocations.
+    const entries = group.features.map((row) => {
+      const notes = String(featureForAllocationMatrixRow(row)?.notes || "").trim();
+      return notes ? `${row.item}: ${notes}` : "";
+    }).filter(Boolean);
+    if (!entries.length) {
+      setCapacityTooltip(null);
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    setCapacityTooltip({
+      text: entries.join("; "),
+      owner: "Workspace feature notes",
+      sprintId: group.workspace,
       left: Math.min(window.innerWidth - 170, Math.max(170, rect.left + rect.width / 2)),
       top: Math.max(12, rect.top - 10),
     });
@@ -4075,6 +4192,8 @@ function DeliveryPlan({
       sprintPlanningDisplay,
       completedFeatureClosures,
       completedFeatureComments,
+      legacyResultsBackfillVersion,
+      sprintReviewManual: (() => { try { return JSON.parse(localStorage.getItem(SPRINT_REVIEW_MANUAL_KEY)||"{}"); } catch { return {}; } })(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
@@ -4299,7 +4418,12 @@ function DeliveryPlan({
               ].filter(Boolean),
             ),
           ).sort()[0] || "26Q1S1";
-        setAllocations(restoredAllocations);
+        setAllocations(
+          (data.legacyResultsBackfillVersion || 0) < LEGACY_RESULTS_BACKFILL_VERSION
+            ? backfillLegacyGoalResults(restoredAllocations)
+            : restoredAllocations,
+        );
+        setLegacyResultsBackfillVersion(LEGACY_RESULTS_BACKFILL_VERSION);
         setCapacities(restoredCapacities);
         setDaysOff(restoredDaysOff);
         setSprintDates(restoredSprintDates);
@@ -4309,6 +4433,10 @@ function DeliveryPlan({
         setSprintPlanningDisplay(data.sprintPlanningDisplay || {});
         setCompletedFeatureClosures(data.completedFeatureClosures || {});
         setCompletedFeatureComments(data.completedFeatureComments || {});
+        if (data.sprintReviewManual && typeof data.sprintReviewManual==="object") {
+          localStorage.setItem(SPRINT_REVIEW_MANUAL_KEY,JSON.stringify(data.sprintReviewManual));
+          window.dispatchEvent(new Event("sprint-review-manual-imported"));
+        }
         setCustomSprints(restoredSprints);
         setImportDiagnostics([]);
         setSprint(nextSprint);
@@ -4801,7 +4929,8 @@ function DeliveryPlan({
         });
         return Array.from(byKey.values());
       });
-      setAllocations(imported);
+      setAllocations(backfillLegacyGoalResults(imported));
+      setLegacyResultsBackfillVersion(LEGACY_RESULTS_BACKFILL_VERSION);
       setCapacities(importedCaps);
       setDaysOff(importedDaysOff);
       setImportDiagnostics(diagnostics);
@@ -5173,6 +5302,31 @@ function DeliveryPlan({
           matchKey(normaliseWorkspaceName(feature.workspace)) === workspaceKey),
     );
     return standaloneMatches.length === 1 ? standaloneMatches[0] : null;
+  };
+  // Completion timeline is based on the *actual achieved final stage*, not a
+  // planned goal or a stretch badge. For a workspace, every child must finish.
+  const completionSprintForRow = (row) => {
+    const feature = featureForAllocationMatrixRow(row);
+    const finalStage = feature
+      ? normaliseFinalStage(finalStageByFeatureId[feature.id] || defaultFinalStageForFeature(feature))
+      : DEFAULT_FINAL_STAGE;
+    const targetIndex = finalStageIndex(finalStage);
+    const achievedFinal = row.allocations
+      .filter((a) => a.achievementStatus === "achieved" && stagePlanIndex(a.stage) >= targetIndex)
+      .map((a) => normaliseSprintName(a.sprint))
+      .filter(Boolean)
+      .sort();
+    if (!achievedFinal.length) return null;
+    const completionSprint = achievedFinal[achievedFinal.length - 1];
+    // Any later allocations indicate additional work and must not be hidden
+    // behind a misleading completed background.
+    if (row.allocations.some((a) => normaliseSprintName(a.sprint) > completionSprint)) return null;
+    return completionSprint;
+  };
+  const workspaceCompletionSprint = (group) => {
+    if (!group.features.length) return null;
+    const completed = group.features.map(completionSprintForRow);
+    return completed.every(Boolean) ? completed.sort().at(-1) : null;
   };
   const editingAllocationRow = editingAllocation
     ? allocations.find((a) => a.id === editingAllocation.id)
@@ -5702,7 +5856,7 @@ function DeliveryPlan({
     row,
     { nested = false, showWorkspace = true } = {},
   ) => (
-    <tr key={row.key} className={nested ? "allocation-nested-feature-row" : ""}>
+    <tr key={row.key} className={`${nested ? "allocation-nested-feature-row" : ""}${completionSprintForRow(row) ? " allocation-fully-complete" : ""}`}>
       <td className="allocation-feature-cell">
         <div className={nested ? "allocation-nested-feature-name" : ""}>
           {featureForAllocationMatrixRow(row) ? (
@@ -5712,7 +5866,11 @@ function DeliveryPlan({
               onClick={() =>
                 openPlanFeature(featureForAllocationMatrixRow(row))
               }
-              title="Open feature planning"
+              onMouseEnter={(event) => showFeatureRowComments(event, row)}
+              onMouseLeave={() => setCapacityTooltip(null)}
+              onFocus={(event) => showFeatureRowComments(event, row)}
+              onBlur={() => setCapacityTooltip(null)}
+              title="Open feature planning — hover to view feature notes"
             >
               {row.item}
             </button>
@@ -5757,9 +5915,12 @@ function DeliveryPlan({
         const sprintAllocs = row.allocations.filter(
           (a) => (a.sprint || "Unscheduled") === sprintId,
         );
+        const completedIn = completionSprintForRow(row);
+        const finishedEarlier = !sprintAllocs.length && completedIn && sprintId > completedIn;
         return (
           <td
-            className="allocation-sprint-cell"
+            className={`allocation-sprint-cell${finishedEarlier ? " allocation-post-completion" : ""}`}
+            title={finishedEarlier ? "Final stage achieved — no further work planned" : undefined}
             key={`${row.key}-${sprintId}`}
           >
             {sprintAllocs.length ? (
@@ -5808,7 +5969,7 @@ function DeliveryPlan({
                   )}
                 </button>
               ))
-            ) : (
+            ) : finishedEarlier ? null : (
               <span className="allocation-empty">-</span>
             )}
           </td>
@@ -5942,9 +6103,17 @@ function DeliveryPlan({
             {allocationMatrixView === "workspace"
               ? workspaceMatrixRows.map((group) => (
                   <React.Fragment key={group.key}>
-                    <tr className="allocation-workspace-group-row">
-                      <td colSpan={matrixSprints.length + 1}>
-                        <div className="allocation-workspace-group-heading">
+                    <tr className={`allocation-workspace-group-row${workspaceCompletionSprint(group) ? " allocation-fully-complete" : ""}`}>
+                      <td>
+                        <div
+                          className="allocation-workspace-group-heading"
+                          onMouseEnter={(event) => showWorkspaceFeatureNotes(event, group)}
+                          onMouseLeave={() => setCapacityTooltip(null)}
+                          onFocus={(event) => showWorkspaceFeatureNotes(event, group)}
+                          onBlur={() => setCapacityTooltip(null)}
+                          tabIndex={0}
+                          aria-label={`Workspace ${group.workspace}. Hover or focus to read saved feature notes.`}
+                        >
                           <div>
                             <strong>{group.workspace}</strong>
                             <small>
@@ -5961,6 +6130,15 @@ function DeliveryPlan({
                           </span>
                         </div>
                       </td>
+                      {matrixSprints.map((sprintId) => {
+                        const completedIn = workspaceCompletionSprint(group);
+                        const finishedEarlier = completedIn && sprintId > completedIn;
+                        return <td
+                          key={`${group.key}-${sprintId}`}
+                          className={finishedEarlier ? "allocation-post-completion" : "allocation-workspace-sprint"}
+                          title={finishedEarlier ? "All workspace user stories finished — no further work planned" : undefined}
+                        />;
+                      })}
                     </tr>
                     {group.features.map((row) =>
                       renderAllocationFeatureRow(row, {
@@ -7449,6 +7627,10 @@ function SprintReview({
   customSprints,
   features,
   prodSupportStories,
+  sprintPlanningMeta,
+  completedFeatureClosures,
+  reportFeatures,
+  getFinalStage,
 }) {
   const reviewAllocationWorkspace = (allocation) =>
     normaliseWorkspaceName(
@@ -7487,9 +7669,11 @@ function SprintReview({
     })?.sprint;
     return datedSprint && sprintOptions.includes(datedSprint)
       ? datedSprint
-      : sprintOptions[0] || "";
+      : sprintOptions[sprintOptions.length-1] || "";
   }, [sprintOptions.join("|")]);
   const [sprint, setSprint] = useState("");
+  // Reporting results are separate from the sprint whose commitments are shown.
+  const [resultsSprint, setResultsSprint] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
 
   useEffect(() => {
@@ -7501,6 +7685,21 @@ function SprintReview({
       setSprint(currentSprint);
     }
   }, [sprint, currentSprint, sprintOptions.join("|")]);
+
+  const reviewQuarter=sprint.match(/^\d{2}Q[1-4]/)?.[0]||"26Q2";
+  useEffect(() => {
+    if (!sprint) return;
+    const quarterSprints=sprintOptions.filter(s=>s.startsWith(reviewQuarter));
+    if (resultsSprint && quarterSprints.includes(resultsSprint)) return;
+    // Default to the most recent sprint with assessed committed goals.
+    const assessed=[...quarterSprints].reverse().find(sp=>allocations.some(a=>
+      normaliseSprintName(a.sprint)===sp &&
+      a.isStageComplete &&
+      (a.achievementStatus==="achieved"||a.achievementStatus==="not_achieved")
+    ));
+    const currentIndex=quarterSprints.indexOf(sprint);
+    setResultsSprint(assessed||(currentIndex>0?quarterSprints[currentIndex-1]:quarterSprints[0]||sprint));
+  }, [reviewQuarter,sprint,sprintOptions.join("|"),resultsSprint,allocations]);
 
   const reviewRows = useMemo(() => {
     if (!sprint) return [];
@@ -7671,6 +7870,19 @@ function SprintReview({
     if (!copied) throw new Error("Legacy clipboard copy failed.");
   }
 
+  function downloadSprintReviewVector() {
+    try {
+      const table=document.querySelector(".sprint-review-compact-panel .sprint-review-compact-table");
+      downloadSprintCommitmentsSvg(table,sprint);
+      setCopyStatus("Vector SVG downloaded — insert into PowerPoint for sharp text");
+      window.setTimeout(() => setCopyStatus(""), 3000);
+    } catch (error) {
+      console.error(error);
+      setCopyStatus("Could not export vector image");
+      window.setTimeout(() => setCopyStatus(""), 3000);
+    }
+  }
+
   async function copySprintReviewImage() {
     const source = document.querySelector(".sprint-review-compact-panel");
     if (!source) return;
@@ -7682,7 +7894,7 @@ function SprintReview({
           const { default: html2canvas } = await import("html2canvas");
           const canvas = await html2canvas(source, {
             backgroundColor: "#ffffff",
-            scale: 2,
+            scale: 4,
             useCORS: true,
             logging: false,
           });
@@ -7767,6 +7979,14 @@ function SprintReview({
             >
               <span aria-hidden="true">⧉</span>
             </button>
+            <button
+              type="button"
+              className="sprint-review-svg-button"
+              onClick={downloadSprintReviewVector}
+              title="Download sharp vector image for PowerPoint"
+              aria-label="Download current sprint commitments as SVG"
+              data-html2canvas-ignore="true"
+            >SVG</button>
             {copyStatus && (
               <small className="sprint-review-copy-status" data-html2canvas-ignore="true">
                 {copyStatus}
@@ -7828,6 +8048,8 @@ function SprintReview({
           </div>
         </div>
       </div>
+      <SprintReviewSummary sprint={sprint} reviewRows={reviewRows} goalCount={goalCount} sprintPlanningMeta={sprintPlanningMeta}/>
+      <DirectorSnapshot allocations={allocations} features={[...features, ...prodSupportStories.map(prodSupportStoryFeature)]} quarter={reviewQuarter} selectedSprint={resultsSprint} onSprintChange={setResultsSprint} sprintPlanningMeta={sprintPlanningMeta} completedFeatureClosures={completedFeatureClosures} reportFeatures={reportFeatures} getFinalStage={getFinalStage} />
     </div>
   );}
 
@@ -7857,6 +8079,7 @@ function App() {
   const [selectedMigrationWorkspace, setSelectedMigrationWorkspace] = useState(null);
   const [editing, setEditing] = useState(null);
   const [loaded, setLoaded] = useState(false);
+  const [legacyResultsBackfillVersion, setLegacyResultsBackfillVersion] = useState(LEGACY_RESULTS_BACKFILL_VERSION);
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -7866,7 +8089,10 @@ function App() {
         setMilestones(
           buildWorkspaceMilestones(normalisedFeatures, saved.milestones || {}),
         );
-        setAllocations((saved.allocations || []).flatMap(expandSharedAllocation));
+        const savedAllocations = (saved.allocations || []).flatMap(expandSharedAllocation);
+        const needsLegacyBackfill = (saved.legacyResultsBackfillVersion || 0) < LEGACY_RESULTS_BACKFILL_VERSION;
+        setAllocations(needsLegacyBackfill ? backfillLegacyGoalResults(savedAllocations) : savedAllocations);
+        setLegacyResultsBackfillVersion(LEGACY_RESULTS_BACKFILL_VERSION);
         setCapacities(saved.capacities || []);
         setDaysOff(saved.daysOff || []);
         setSprintDates(saved.sprintDates || []);
@@ -7905,6 +8131,7 @@ function App() {
             sprintPlanningDisplay,
             completedFeatureClosures,
             completedFeatureComments,
+            legacyResultsBackfillVersion,
           }),
         ),
       200,
@@ -7925,6 +8152,7 @@ function App() {
     sprintPlanningDisplay,
     completedFeatureClosures,
     completedFeatureComments,
+    legacyResultsBackfillVersion,
     loaded,
   ]);
   useEffect(() => {
@@ -8355,6 +8583,10 @@ function App() {
           customSprints={customSprints}
           features={features}
           prodSupportStories={prodSupportStories}
+          sprintPlanningMeta={sprintPlanningMeta}
+          completedFeatureClosures={completedFeatureClosures}
+          reportFeatures={executiveFeatures}
+          getFinalStage={(feature) => finalStageByFeatureId?.[feature.id] ? normaliseFinalStage(finalStageByFeatureId[feature.id]) : defaultFinalStageForFeature(feature)}
         />
       )}
       <FeatureModal

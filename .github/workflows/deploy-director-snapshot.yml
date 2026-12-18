@@ -1,4 +1,4 @@
-# Production refresh: S6 UAT without Expected Completed correctly continues beyond Q2.
+# Production refresh: executive-only completed status from achieved final stages, without changing sprint metrics.
 name: Deploy approved Director Snapshot to GitHub Pages
 
 on:
